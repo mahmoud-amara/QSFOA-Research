@@ -7,7 +7,8 @@ Systematic experimental study improving the **Starfish Optimization Algorithm (S
 ## Repository Branch & Checkpoint Structure
 
 - **`main`**: Holds only the unmodified official SFOA Python port (`SFOA.py`, `Get_Functions_details.py`, `mainSFOA.py`, `sfoa_rng.py`, `SFOA_Python_Files_Guide.pdf`, `test_equivalence/`).
-- **`exp/qsfoa-v1-to-v4`**: Contains all experimental variants (`V1`–`V4`), 10-run architecture selection benchmarks, 30-run publication validation (`D = 30`), `D = 100` scalability test, raw `.npz` convergence/fitness data, and documentation.
+- **`exp/qsfoa-v1-to-v4`**: Contains `V1`–`V4` variants, 10-run architecture selection benchmarks, `V4` 30-run (`D = 30`) and `D = 100` benchmarks, raw `.npz` data, and baseline documentation.
+- **`exp/qsfoa-v5-pub`**: Builds on `exp/qsfoa-v1-to-v4` with full-dimensional `V5`, diagnostic ablations (`V5a`, `V5b`), final locked architecture **`QSFOA_V5c`**, and the complete Phase 1 30-run publication suite (`D = Standard` `F1`–`F24` and `D = 100` scalability).
 
 ### Git Checkpoints (Revert Guide)
 
@@ -19,8 +20,13 @@ Systematic experimental study improving the **Starfish Optimization Algorithm (S
 | `checkpoint/step2-v2` | `exp/qsfoa-v1-to-v4` | `QSFOA_V2`: Diversity-enhanced 5-qubit exploration (`7W / 17T / 0L` vs Baseline) |
 | `checkpoint/step3-v3` | `exp/qsfoa-v1-to-v4` | `QSFOA_V3`: `V2` + global cosine-annealed `GP` `0.70 -> 0.30` (`6W / 14T / 4L`) |
 | `checkpoint/step4-v4` | `exp/qsfoa-v1-to-v4` | `QSFOA_V4`: Dimension-Aware Q-SFOA + `V1`–`V4` master table (`10W / 14T / 0L`) |
-| `checkpoint/step5-pub30-d100` | `exp/qsfoa-v1-to-v4` | 30-run parallel validation (`D = 30`) and `D = 100` scalability test |
-| `checkpoint/step6-docs` | `exp/qsfoa-v1-to-v4` | Full experiment documentation and checkpoint index (`README.md`) |
+| `checkpoint/step5-pub30-d100` | `exp/qsfoa-v1-to-v4` | `V4` 30-run parallel validation (`D = 30`) and `D = 100` scalability test |
+| `checkpoint/step6-docs` | `exp/qsfoa-v1-to-v4` | `V1`–`V4` experiment documentation and checkpoint index (`README.md`) |
+| `checkpoint/step7-v5` | `exp/qsfoa-v5-pub` | `QSFOA_V5`: Full-dimensional 5-qubit arm entanglement + QPSO tunneling (`D=30` / `D=100` quick test) |
+| `checkpoint/step8-v5ab` | `exp/qsfoa-v5-pub` | `V5a`/`V5b` diagnostic: isolated pure 5-qubit preying vs personal-anchored subspace tunneling (`V5b` `5+/0-` at `D=30`) |
+| `checkpoint/step9-v5c` | `exp/qsfoa-v5-pub` | `QSFOA_V5c`: Locked final Q-SFOA reverting 70% preying to two-arm update (`5+/0-` at `D=30`, `3+/0-` at `D=100`) |
+| `checkpoint/step10-pub-phase1-v5c` | `exp/qsfoa-v5-pub` | Phase 1 30-run publication validation of `QSFOA_V5c` at `D = Standard` (`5+/0-`, `p=1.86e-9`) & `D = 100` (`5+/0-`, `p<0.01`) |
+| `checkpoint/step11-docs-v5c` | `exp/qsfoa-v5-pub` | Updated documentation covering `V5`–`V5c` and Phase 1 publication results |
 
 To inspect or revert to any checkpoint:
 
@@ -37,7 +43,7 @@ git reset --hard checkpoint/step4-v4
 
 ---
 
-## Algorithmic Progression (`V1` → `V4`)
+## Algorithmic Progression (`V1` → `V5c`)
 
 All variants preserve the original `SFOA.py` Exploitation (5-arm preying), Regeneration, `nD <= 5` exploration update rule, and boundary handling, and use an exact vectorized 32-element 5-qubit statevector simulator verified against PennyLane `default.qubit` (`< 1e-10` error).
 
@@ -61,7 +67,16 @@ All variants preserve the original `SFOA.py` Exploitation (5-arm preying), Regen
 5. **`QSFOA_V4` (`QSFOA_V4.py`) — Dimension-Aware Q-SFOA**:
    - **`nD > 5` (5-Arm Quantum Regime)**: Fixed `GP = 0.5` + `V2`'s 5-qubit diversity-enhanced entangled exploration.
    - **`nD <= 5` (1-Arm Classical Regime)**: Cosine-annealed `GP_t` (`0.70 -> 0.30`, mean `0.50`) + original 1-arm exploration.
-   - **Finding**: Combined `V2`'s 7 high-dimensional wins and `V3`'s 3 low-dimensional wins for **10 Wins / 14 Ties / 0 Losses** on the 10-run benchmark.
+   - **Finding**: Combined `V2`'s 7 high-dimensional wins and `V3`'s 3 low-dimensional wins for **10 Wins / 14 Ties / 0 Losses** on the 10-run benchmark, and **7 Wins / 14 Ties / 3 Losses** on 30 runs (`D=30`), though updating only 5 coordinates inside `nD > 5` Exploration diluted statistical separation at `D = 30` and `D = 100` (`0 (+)` at `p < 0.05`).
+6. **`QSFOA_V5` (`QSFOA_V5.py`) — Full-Dimensional Quantum-Entangled & Tunneling SFOA**:
+   - Extends the 5-qubit ring-entangled circuit into **Exploitation** (`else:` branch, updating all `nD` dimensions) by encoding the 5 arm distances `||dm[k]||` in `R_y` and fitness gaps in `R_x`, yielding entangled consensus `D_quantum` / `X_quantum`, paired with 50/50 Quantum Preying vs. full-vector Delta-Potential-Well Tunneling (`beta: 1.0 -> 0.5`).
+   - **Finding**: Broke the significance barrier (`p = 0.0059` on `F6` at `D=30`; `F6, F7, F12` `p < 0.05` at `D=100`), but full-vector tunneling around `xposbest`/`X_quantum` caused variance explosions on `F10` and `F18`.
+7. **Diagnostic Variants `QSFOA_V5a` & `QSFOA_V5b` (`QSFOA_V5_variants.py`)**:
+   - **`QSFOA_V5a`**: Pure gate-based 5-qubit SFOA (uses `r1 * dm[kp0] + r2 * D_quantum` with no tunneling) — scored `0 (+) / 3 (-)` at both `D=30` and `D=100`, proving `D_quantum` in Preying reduced diversity.
+   - **`QSFOA_V5b`**: 70% Quantum 5-Arm Preying + 30% **Personal-Anchored Subspace Quantum Tunneling** (`guide = 0.5 * xposbest + 0.5 * X_quantum`, `P_i = phi * Xpos[i] + (1 - phi) * guide`, subspace mask `p_mask = min(1.0, 5.0 / nD)`, `beta: 0.70 -> 0.30`). Eliminated all significant losses (`5 (+) / 0 (-)` at `D=30`, `p = 1.953e-03`; `1 (+) / 0 (-)` at `D=100`).
+8. **`QSFOA_V5c` (`QSFOA_V5c.py`) — Final Locked Q-SFOA Architecture**:
+   - Surgical refinement of `QSFOA_V5b`: keeps `V4`'s Dimension-Aware `GP_t` and `nD > 5` 5-qubit diversity-enhanced Exploration, SFOA's exact Regeneration (`i == Npop - 1`), and the 30% Personal-Anchored Subspace Quantum Tunneling guided by the 5-qubit arm circuit (`X_quantum`), while reverting the 70% Preying branch back to SFOA's original two-arm update (`r1 * dm[kp[0]] + r2 * dm[kp[1]]`).
+   - **Finding**: Eliminated `V5a`/`V5b`'s preying diversity penalty, beating `V5b` significantly on `3` functions at `D=30` and `4` functions at `D=100` (`0` losses vs `V5b`), and achieving `5 (+) / 0 (-)` against Baseline at `D=30` and `3 (+) / 0 (-)` at `D=100` in 10-run diagnostics.
 
 ---
 
@@ -97,14 +112,30 @@ Executed in parallel (`19` workers, wall-clock `136.886 s` / `2.28 min`) on the 
   - **Losses**: `F6`, `F7`, `F8`, `F12`, `F17`, `F18` (though `QSFOA_V4` achieved better `Best` on `F7, F10, F12, F18` and lower mean runtime on 6 of 7 functions).
 - **Wilcoxon Significance (`+ / = / -` at `alpha = 0.05`)**: **0 (+) / 7 (=) / 0 (-)**.
 
+### 4. Phase 1 Publication-Grade Validation (`QSFOA_V5c` vs Classical `SFOA`, `30` Independent Runs, Seeds `0..29`)
+
+Executed in parallel (`19` workers, combined wall-clock `648.566 s` / `10.81 min`) via `run_pub_final_v5c.py`. Bit-for-bit verified (`0.0` diff on all shared Baseline and 10-run `V5c` seeds).
+
+- **Part A — Standard Dimensions (`F1`–`F24`, `8.16 min`, `pub_final_30runs_d30_v5c.csv` / `_raw.npz`)**:
+  - **Overall Mean W/T/L (`tol = 1e-15`)**: **8 Win / 14 Tie / 2 Loss** (`Wins: F6, F7, F8, F12, F17, F18, F20, F22`; `Losses: F10, F21`).
+  - **Wilcoxon (`+ / = / -`) at BOTH `alpha = 0.05` and `alpha = 0.01`**: **5 (+) / 19 (=) / 0 (-)**
+    - All 5 significant wins (`F6, F7, F12, F17, F18`) beat Baseline on **all 30/30 seeds (`p = 1.863e-09`)**:
+      - `F6`: `21.858` -> `18.926` | `F7`: `1.995e-05` -> `9.134e-07` | `F12`: `-1074.4` -> `-1168.4`
+      - `F17`: `9.075e-07` -> `2.712e-08` | `F18`: `2.250e-03` -> `5.899e-07` (~3814× reduction)
+    - Low-dimensional stability: `F20` `Std` `2.323e-04` -> `4.393e-14`; `F22` `Std` `9.224e-01` -> `2.138e-15`. Zero-optimum benchmarks (`F1`–`F5, F9, F11, F13, F15`) stay at `0.0000e+00`.
+- **Part B — High-Dimensional Scalability (`D = 100`, `9` Functions, `2.63 min`, `pub_final_30runs_d100_v5c.csv` / `_raw.npz`)**:
+  - **Overall Mean W/T/L (`tol = 1e-15`)**: **6 Win / 2 Tie / 1 Loss** (`Wins: F6, F7, F10, F12, F17, F18`; `Ties: F1, F13` at `0.0000e+00`; `Loss: F8`, `p = 1.000`).
+  - **Wilcoxon (`+ / = / -`) at BOTH `alpha = 0.05` and `alpha = 0.01`**: **5 (+) / 4 (=) / 0 (-)**
+    - `F6` (`97.137` -> `96.591`, `p = 2.020e-03`), `F7` (`1.855` -> `1.110`, `p = 2.349e-06`), `F12` (`-3256.7` -> `-3346.0`, `p = 3.239e-06`), `F17` (`2.886e-02` -> `2.232e-02`, `p = 4.032e-03`), `F18` (`4.284` -> `0.796`, `p = 1.863e-09`, 30/30 seeds).
+
 ---
 
 ## Key Files
 
-- **Core Algorithms**: `SFOA.py` (baseline), `QSFOA_V1.py`, `QSFOA_V2.py`, `QSFOA_V3.py`, `QSFOA_V4.py`
+- **Core Algorithms**: `SFOA.py` (baseline), `QSFOA_V1.py`, `QSFOA_V2.py`, `QSFOA_V3.py`, `QSFOA_V4.py`, `QSFOA_V5.py`, `QSFOA_V5_variants.py` (`V5a`, `V5b`), `QSFOA_V5c.py` (final proposed)
 - **Benchmarks & RNG**: `Get_Functions_details.py`, `sfoa_rng.py`, `mainSFOA.py`
-- **Experiment Runners**: `run_baseline.py`, `run_v1.py`, `run_v2.py`, `run_v3.py`, `run_v4.py`, `run_pub_30runs.py`, `run_scalability_d100.py`
-- **Saved Tables & Raw Data**: `baseline_*`, `v1_*`, `v2_*`, `v3_*`, `v4_*`, `master_comparison_v1_to_v4.csv`, `pub_30runs_*`, `scalability_d100_*`
+- **Experiment Runners**: `run_baseline.py`, `run_v1.py`–`run_v4.py`, `run_pub_30runs.py`, `run_scalability_d100.py`, `run_v5_quick_test.py`, `run_v5ab_compare.py`, `run_v5c_compare.py`, `run_pub_final_v5c.py`
+- **Saved Tables & Raw Data**: `baseline_*`, `v1_*`–`v4_*`, `master_comparison_v1_to_v4.csv`, `pub_30runs_*`, `scalability_d100_*`, `v5_quick_*`, `v5ab_*`, `v5c_*`, `pub_final_30runs_d30_v5c*`, `pub_final_30runs_d100_v5c*`
 
 ---
 
@@ -113,9 +144,10 @@ Executed in parallel (`19` workers, wall-clock `136.886 s` / `2.28 min`) on the 
 Requirements: Python 3.9+ with `numpy`, `scipy`, and optionally `pennylane` (for startup verification of the 5-qubit simulator).
 
 ```bash
-# Run 30-run publication validation (D=30, F1-F24, parallel)
-python run_pub_30runs.py
+# Run Phase 1 publication suite for final QSFOA_V5c (30 runs: F1-F24 at D=Standard + 9 funcs at D=100)
+python run_pub_final_v5c.py
 
-# Run D=100 scalability benchmark (30 runs, F6,F7,F8,F10,F12,F17,F18, parallel)
+# Run earlier QSFOA_V4 benchmarks
+python run_pub_30runs.py
 python run_scalability_d100.py
 ```
