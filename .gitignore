@@ -11,3 +11,18 @@ Thumbs.db
 test_equivalence/stream.bin
 test_equivalence/points.bin
 test_equivalence/out/
+
+# Compiled native benchmark libraries & build intermediates
+*.dll
+*.so
+*.obj
+*.o
+*.lib
+*.exp
+
+# Upstream Suganthan CEC 2017 / CEC 2022 vendor trees, archives & PDFs
+# (Keep our C++ bridge sources cec17_api.cpp and cec22_api.cpp tracked)
+cec2017_official/*
+!cec2017_official/cec17_api.cpp
+cec2022_official/*
+!cec2022_official/cec22_api.cpp
