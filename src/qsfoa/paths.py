@@ -1,0 +1,35 @@
+"""Centralized filesystem path constants for the Q-SFOA repository."""
+
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+SRC_DIR = PROJECT_ROOT / "src"
+BENCHMARKS_DIR = PROJECT_ROOT / "benchmarks"
+CEC2017_OFFICIAL_DIR = BENCHMARKS_DIR / "cec2017_official"
+CEC2022_OFFICIAL_DIR = BENCHMARKS_DIR / "cec2022_official"
+
+COMPETITORS_DIR = PROJECT_ROOT / "competitors"
+EXPERIMENTS_DIR = PROJECT_ROOT / "experiments"
+ANALYSIS_DIR = PROJECT_ROOT / "analysis"
+
+RESULTS_DIR = PROJECT_ROOT / "results"
+RESULTS_CLASSICAL_DIR = RESULTS_DIR / "classical"
+RESULTS_CEC2017_DIR = RESULTS_DIR / "cec2017"
+RESULTS_CEC2022_DIR = RESULTS_DIR / "cec2022"
+RESULTS_ABLATION_DIR = RESULTS_DIR / "ablation"
+RESULTS_10ALGOS_DIR = RESULTS_DIR / "comparison_10algos"
+RESULTS_TABLE8_DIR = RESULTS_DIR / "scalability_table8"
+
+CHECKPOINTS_DIR = RESULTS_DIR / "checkpoints"
+CHECKPOINTS_COMPETITORS_DIR = CHECKPOINTS_DIR / "competitors"
+CHECKPOINTS_SCALABILITY_DIR = CHECKPOINTS_DIR / "scalability"
+
+PAPER_DIR = PROJECT_ROOT / "paper"
+PAPER_FIGURES_DIR = PAPER_DIR / "figures"
+PAPER_TABLES_DIR = PAPER_DIR / "tables"
+PAPER_MANUSCRIPT_DIR = PAPER_DIR / "manuscript"
+
+DOCS_DIR = PROJECT_ROOT / "docs"
+TESTS_DIR = PROJECT_ROOT / "tests"
+ARCHIVE_DIR = PROJECT_ROOT / "archive"

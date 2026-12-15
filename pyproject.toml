@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qsfoa"
+version = "1.0.0"
+description = "Quantum-Assisted Starfish Optimization Algorithm (QSFOA_V5c): Benchmark Suite, 10-Algorithm Comparison, Ablation & High-D Scalability"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+quantum = ["pennylane>=0.38"]
+presentation = ["python-pptx>=1.0"]
+
+[tool.setuptools]
+package-dir = { "qsfoa" = "src/qsfoa", "competitors" = "competitors" }
+packages = ["qsfoa", "qsfoa.benchmarks", "competitors"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
