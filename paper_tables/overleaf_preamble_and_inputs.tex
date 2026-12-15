@@ -1,0 +1,73 @@
+% ============================================================================
+% Overleaf IEEE Q1 Manuscript Snippet (Preamble Packages, Tables & Figures)
+% ============================================================================
+% Add these packages to your main.tex preamble (IEEEtran compatible):
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% ============================================================================
+% Recommended Figure Includes (upload paper_figures/ folder to Overleaf)
+% ============================================================================
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/fig1_ablation_study.pdf}
+\caption{Component ablation study across 16 functions ($D=30$, 30 runs): (a) tie-aware Friedman average ranks across subsets, and (b) mean runtime overhead versus CEC 2017 rank.}
+\label{fig:ablation}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/fig2_convergence_classical_d30.pdf}
+\caption{Mean convergence curves across all 10 algorithms on six representative Classical benchmark functions ($D=30$, 100,000 FEs).}
+\label{fig:conv_classical}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/fig3_convergence_cec2017_d30.pdf}
+\caption{Mean error convergence curves ($f(x) - f^*$) across all 10 algorithms on eight representative CEC 2017 functions ($D=30$, 100,000 FEs).}
+\label{fig:conv_cec17}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/fig4_convergence_cec2022_d20.pdf}
+\caption{Mean error convergence curves ($f(x) - f^*$) across all 10 algorithms on six representative CEC 2022 functions ($D=20$, 100,000 FEs).}
+\label{fig:conv_cec22}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/fig5_boxplots_stability.pdf}
+\caption{Distribution of 30-run final error ($f(x) - f^*$) across all 10 algorithms on eight challenging CEC 2017 ($D=30$) and CEC 2022 ($D=20$) functions.}
+\label{fig:boxplots}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/fig6_friedman_pareto.pdf}
+\caption{Global statistical ranking and computational efficiency: (a) 10-algorithm tie-aware Friedman ranks on the 62-function SFOA suite and 65-function high-complexity suite, and (b) accuracy--runtime Pareto frontier ($D=30$).}
+\label{fig:friedman_pareto}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{paper_figures/fig7_scalability_table8.pdf}
+\caption{High-dimensional scalability ($D \in \{30, 100, 500, 1000, 5000\}$): (a) relative accuracy improvement of QSFOA\_V5c over classical SFOA, and (b) mean per-run execution time and relative quantum overhead.}
+\label{fig:scalability}
+\end{figure*}
+
+% ============================================================================
+% Recommended Table Includes (upload paper_tables/ folder to Overleaf)
+% ============================================================================
+\input{paper_tables/table_ablation.tex}
+\input{paper_tables/table_10algos_summary.tex}
+\input{paper_tables/table_10algos_classical_d30.tex}
+\input{paper_tables/table_10algos_cec2017_d10.tex}
+\input{paper_tables/table_10algos_cec2017_d30.tex}
+\input{paper_tables/table_10algos_cec2022_d10.tex}
+\input{paper_tables/table_10algos_cec2022_d20.tex}
+\input{paper_tables/table_8_scalability.tex}
