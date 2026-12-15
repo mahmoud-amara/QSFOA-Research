@@ -1,0 +1,9 @@
+numpy>=1.26
+scipy>=1.12
+matplotlib>=3.8
+seaborn>=0.13
+pytest>=8.0
+
+# Optional extras:
+# pennylane>=0.38       # Exact statevector cross-verification of the 5-qubit circuit
+# python-pptx>=1.0      # Regenerating the supervisor presentation deck in docs/presentation/

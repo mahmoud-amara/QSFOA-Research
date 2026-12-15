@@ -7,6 +7,7 @@ from competitors.lshade import LSHADE
 from competitors.mpa import MPA
 from competitors.pac_2026 import PAC_2026
 from competitors.poa_2026 import POA, POA_2026, POA_AVAILABLE, POA_SOURCE_STATUS
+from competitors.qpso import QPSO
 from competitors.woa import WOA
 
 COMPETITOR_SPECS = [
@@ -37,6 +38,13 @@ COMPETITOR_SPECS = [
         "available": True,
         "source_status": "Official CEC Exact",
         "params": "N_init=18*D, N_min=4, H=6, p=0.11, r_arc=2.6, LPSR",
+    },
+    {
+        "name": "QPSO (2004/2012)",
+        "func": QPSO,
+        "available": True,
+        "source_status": "Published Exact",
+        "params": "N=50, alpha: 1.0->0.5, delta-potential-well",
     },
     {
         "name": "ARDO (2026)",
@@ -70,6 +78,7 @@ __all__ = [
     "HHO",
     "MPA",
     "LSHADE",
+    "QPSO",
     "ARDO_2026",
     "PAC_2026",
     "POA",
