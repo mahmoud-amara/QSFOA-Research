@@ -45,7 +45,7 @@ plt.rcParams.update({
 
 # Exact 10-Algorithm Visual Identity (legend/plot order highlights top algorithms clearly)
 ALGO_STYLE = {
-    "QSFOA_V5c": {"color": "#D62728", "ls": "-",  "lw": 2.4, "zorder": 10, "short": "QSFOA"},
+    "QSFOA_V5c": {"color": "#D62728", "ls": "-",  "lw": 2.4, "zorder": 10, "short": "Q-SFOA"},
     "SFOA":      {"color": "#1F77B4", "ls": "--", "lw": 1.9, "zorder": 8,  "short": "SFOA"},
     "L-SHADE":   {"color": "#2CA02C", "ls": "-.", "lw": 1.7, "zorder": 7,  "short": "L-SHADE"},
     "MPA":       {"color": "#FF7F0E", "ls": ":",  "lw": 1.6, "zorder": 6,  "short": "MPA"},
@@ -57,6 +57,7 @@ ALGO_STYLE = {
     "WOA":       {"color": "#7F7F7F", "ls": "--", "lw": 1.2, "zorder": 3,  "short": "WOA"},
 }
 PLOT_ORDER = ["QSFOA_V5c", "SFOA", "L-SHADE", "MPA", "ARDO", "QPSO", "PAC", "HHO", "POA", "WOA"]
+DISPLAY_NAME = {a: ("Q-SFOA" if a == "QSFOA_V5c" else a) for a in PLOT_ORDER}
 
 
 def save_dual(fig, name):
@@ -76,7 +77,7 @@ def make_fig1_ablation():
         rows = list(csv.DictReader(fh))
 
     variants = ["Full", "NoPQC", "NoCNOT", "PQC_Only", "Base"]
-    labels = ["Full V5c", "NoPQC", "NoCNOT", "PQC_Only", "Base (SFOA)"]
+    labels = ["Full (Q-SFOA)", "NoPQC", "NoCNOT", "PQC_Only", "Base (SFOA)"]
 
     cl_rows = [r for r in rows if r["Suite"] == "Classic"]
     c17_rows = [r for r in rows if r["Suite"] == "CEC2017"]
@@ -226,7 +227,7 @@ def _plot_convergence_grid(npz_path, funcs_meta, nrows, ncols, figsize, out_name
     handles = [legend_handles[a] for a in PLOT_ORDER]
     fig.legend(
         handles,
-        PLOT_ORDER,
+        [DISPLAY_NAME[a] for a in PLOT_ORDER],
         loc="upper center",
         bbox_to_anchor=(0.5, 1.015),
         ncol=5,
@@ -403,9 +404,9 @@ def make_fig6_friedman_pareto():
             bars_65[idx_y].set_linewidth(1.1)
 
     ax1.set_yticks(y)
-    ax1.set_yticklabels(sorted_algos, fontsize=8.5)
+    ax1.set_yticklabels([DISPLAY_NAME[a] for a in sorted_algos], fontsize=8.5)
     for lbl in ax1.get_yticklabels():
-        if lbl.get_text() == "QSFOA_V5c":
+        if lbl.get_text() == "Q-SFOA":
             lbl.set_fontweight("bold")
             lbl.set_color("#D62728")
     ax1.set_xlim(0, 11.4)
@@ -468,7 +469,7 @@ def make_fig6_friedman_pareto():
     for a in algos:
         dx, dy, ha = offsets[a]
         ax2.annotate(
-            a,
+            DISPLAY_NAME[a],
             xy=(t30[a], r65[a]),
             xytext=(dx, dy),
             textcoords="offset points",
@@ -563,7 +564,7 @@ def make_fig7_scalability():
     x = np.arange(len(dims))
     w = 0.35
     ax2.bar(x - w * 0.5, s_times, width=w, color="#1F77B4", alpha=0.85, label="SFOA Avg Time (s)")
-    ax2.bar(x + w * 0.5, v_times, width=w, color="#D62728", alpha=0.85, label="QSFOA_V5c Avg Time (s)")
+    ax2.bar(x + w * 0.5, v_times, width=w, color="#D62728", alpha=0.85, label="Q-SFOA Avg Time (s)")
     ax2.set_xticks(x)
     ax2.set_xticklabels([f"D={d}" for d in dims])
     ax2.set_xlabel("Problem Dimension")

@@ -1,4 +1,4 @@
-\section{Problem Formulation and Experimental Setup}\label{sec:experimental_setup}
+\section{Problem Formulation and Benchmark Suites}\label{sec:experimental_setup}
 
 \subsection{Problem Formulation}\label{subsec:problem_formulation}
 We consider general single-objective, box-constrained continuous minimization problems defined over a $D$-dimensional real search domain:
@@ -9,24 +9,24 @@ We consider general single-objective, box-constrained continuous minimization pr
 where $\mathbf{x} = (x_1, \dots, x_D)^\top$ is a candidate decision vector, $\mathbf{l} = (l_1, \dots, l_D)^\top$ and $\mathbf{u} = (u_1, \dots, u_D)^\top$ denote lower and upper variable bounds, and $f: \Omega \to \mathbb{R}$ is a black-box objective function with global minimum $f^* = \min_{\mathbf{x} \in \Omega} f(\mathbf{x})$. Solution accuracy on benchmark suites with non-zero global optima is quantified via the optimality error $e = f(\mathbf{X}_{\text{best}}) - f^* \ge 0$.
 
 \subsection{Benchmark Suites and Reporting Views}\label{subsec:benchmark_suites}
-To avoid benchmark overfitting and align directly with Zhong et al.~\cite{zhong2025starfish}, Q-SFOA is evaluated across \textbf{106 function--dimension benchmark pairs} drawn from three standard testbeds:
+To avoid benchmark overfitting and preserve direct backward compatibility with Zhong et al.~\cite{zhong2025starfish}, Q-SFOA is evaluated across \textbf{106 function--dimension benchmark pairs} drawn from three standard testbeds:
 \begin{enumerate}
-    \item \textbf{Classical Suite (24 Functions):} Standard unimodal ($F_1$--$F_8$), high-dimensional multimodal ($F_9$--$F_{18}$), and fixed low-dimensional multimodal ($F_{19}$--$F_{24}$, $D \in \{2,4\}$) functions~\cite{zhong2025starfish}. $F_1$--$F_{18}$ are evaluated at $D = 30$ in the main 10-algorithm comparison, and additionally across $D \in \{100, 500, 1000, 5000\}$ for Table~8 scalability analysis.
-    \item \textbf{Official CEC 2017 Suite (29 Functions $\times$ 2 Dimensions):} Compiled C++ implementations of $F_1$ and $F_3$--$F_{30}$ (excluding deprecated $F_2$)~\cite{awad2016problem} at both $D = 10$ and $D = 30$ over $[-100, 100]^D$, spanning unimodal ($F_1, F_3$), simple multimodal ($F_4$--$F_{10}$), hybrid ($F_{11}$--$F_{20}$), and composition ($F_{21}$--$F_{30}$) functions.
-    \item \textbf{Official CEC 2022 Suite (12 Functions $\times$ 2 Dimensions):} Compiled C++ implementations of $F_1$--$F_{12}$~\cite{kumar2022problem} at $D = 10$ and $D = 20$ over $[-100, 100]^D$, comprising unimodal ($F_1$), basic ($F_2$--$F_5$), hybrid ($F_6$--$F_8$), and composition ($F_9$--$F_{12}$) landscapes.
+    \item \textbf{Classical Suite (24 Functions):} Standard unimodal ($F_1$--$F_8$), high-dimensional multimodal ($F_9$--$F_{18}$), and fixed low-dimensional multimodal ($F_{19}$--$F_{24}$, $D \in \{2,4\}$) functions~\cite{yao1999evolutionary,zhong2025starfish}. $F_1$--$F_{18}$ are evaluated at $D = 30$ in the main 10-algorithm comparison, and additionally across $D \in \{100, 500, 1000, 5000\}$ for Table~8 scalability analysis.
+    \item \textbf{Official CEC~2017 Suite (29 Functions $\times$ 2 Dimensions):} Compiled C++ implementations of $F_1$ and $F_3$--$F_{30}$ (excluding deprecated $F_2$)~\cite{awad2016problem} at both $D = 10$ and $D = 30$ over $[-100, 100]^D$, spanning unimodal ($F_1, F_3$), simple multimodal ($F_4$--$F_{10}$), hybrid ($F_{11}$--$F_{20}$), and composition ($F_{21}$--$F_{30}$) landscapes.
+    \item \textbf{Official CEC~2022 Suite (12 Functions $\times$ 2 Dimensions):} Compiled C++ implementations of $F_1$--$F_{12}$~\cite{kumar2021problem} at $D = 10$ and $D = 20$ over $[-100, 100]^D$, comprising unimodal ($F_1$), basic ($F_2$--$F_5$), hybrid ($F_6$--$F_8$), and composition ($F_9$--$F_{12}$) topologies.
 \end{enumerate}
 
-To preserve strict backward comparability with~\cite{zhong2025starfish} while capturing challenging higher-dimensional landscapes, overall 10-algorithm comparisons are reported under two complementary aggregate views:
+Overall 10-algorithm statistical comparisons are reported under two complementary aggregate views:
 \begin{itemize}
-    \item \textbf{Exact SFOA Suite (62 Functions):} Combines 24 Classical ($D=30$ / fixed), 29 CEC 2017 ($D=10$), and the 9-function CEC 2022 ($D=10$, omitting $F_6$--$F_8$) subset evaluated in~\cite{zhong2025starfish}. (Full 12-function CEC 2022 $D=10$ results are also reported separately.)
-    \item \textbf{High-Complexity Suite (65 Functions):} Combines 24 Classical ($D=30$ / fixed), 29 CEC 2017 ($D=30$), and all 12 CEC 2022 ($D=20$) functions, emphasizing rotated, hybrid, and composition difficulty.
+    \item \textbf{Exact SFOA Suite (62 Functions):} Combines 24 Classical ($D=30$ / fixed), 29 CEC~2017 ($D=10$), and the 9-function CEC~2022 ($D=10$, omitting $F_6$--$F_8$) subset evaluated in~\cite{zhong2025starfish}. Full 12-function CEC~2022 ($D=10$) results are additionally reported in the Supplementary Material (Table~S5).
+    \item \textbf{High-Complexity Suite (65 Functions):} Combines 24 Classical ($D=30$ / fixed), 29 CEC~2017 ($D=30$), and all 12 CEC~2022 ($D=20$) functions, emphasizing rotated, hybrid, and composition difficulty.
 \end{itemize}
-In addition, a five-variant component ablation study is conducted at $D = 30$ on 16 representative unimodal, multimodal, hybrid, and composition functions ($F_6, F_7, F_{10}, F_{12}, F_{17}, F_{18}$ from Classical; $F_1, F_5, F_6, F_9, F_{12}, F_{13}, F_{15}, F_{21}, F_{26}, F_{30}$ from CEC 2017).
+In addition, a five-variant component ablation study is conducted at $D = 30$ on 16 representative unimodal, multimodal, hybrid, and composition functions ($F_6, F_7, F_{10}, F_{12}, F_{17}, F_{18}$ from Classical; $F_1, F_5, F_6, F_9, F_{12}, F_{13}, F_{15}, F_{21}, F_{26}, F_{30}$ from CEC~2017). Exhaustive per-function descriptive statistics for all 106 benchmarks and secondary suite tables are provided in Supplementary Tables~S1--S6.
 
 \subsection{Competitor Algorithms and Hyperparameter Settings}\label{subsec:competitors}
-Q-SFOA is benchmarked against nine representative metaheuristics spanning classical swarm baselines, high-performing CEC competition winners, quantum-behaved optimization, and recent 2026 algorithms: SFOA~\cite{zhong2025starfish}, WOA~\cite{mirjalili2016whale}, HHO~\cite{heidari2019harris}, MPA~\cite{faramarzi2020marine}, L-SHADE~\cite{tanabe2014improving}, QPSO~\cite{sun2004particle,sun2012convergence}, ARDO~\cite{liu2026ardo}, PAC~\cite{farzi2026pac}, and POA~\cite{braik2026poa}. All competitors use their official published hyperparameter configurations as summarized in Table~\ref{tab:algo_params}.
+Q-SFOA is benchmarked against nine representative metaheuristics spanning classical swarm baselines, CEC competition winners, quantum-behaved optimization, and 2026 algorithms: SFOA~\cite{zhong2025starfish}, WOA~\cite{mirjalili2016whale}, HHO~\cite{heidari2019harris}, MPA~\cite{faramarzi2020marine}, L-SHADE~\cite{tanabe2014improving}, QPSO~\cite{sun2004particle,sun2012convergence}, ARDO~\cite{liu2026adaptive}, PAC~\cite{farzi2026propagation}, and POA~\cite{braik2026phong}. All competitors use their official published hyperparameter settings as summarized in Table~\ref{tab:algo_params}.
 
-\begin{table*}[!t]
+\begin{table}[!t]
 \centering
 \caption{Hyperparameter Configurations of Q-SFOA and Nine Competitor Algorithms (Official Published Settings).}
 \label{tab:algo_params}
@@ -40,19 +40,19 @@ Algorithm & Reference & Population Size & Key Control Parameters \\
 \textbf{Q-SFOA (Proposed)} & This work & $N = 50$ & $G_P = 0.5$ ($D>5$), cosine $0.70 \to 0.30$ ($D \le 5$); 5-qubit ring PQC; $30\%$ tunneling; $\beta(t) = 0.70 \to 0.30$; $p_{\text{mask}} = \min(1, 5/D)$ \\
 SFOA & Zhong et al.~\cite{zhong2025starfish} & $N = 50$ & $G_P = 0.5$; $T_{\max} = 2000$ \\
 WOA & Mirjalili \& Lewis~\cite{mirjalili2016whale} & $N = 50$ & $a: 2 \to 0$ (linear); $b = 1.0$; $p_{\text{encircle}} = 0.5$ \\
-HHO & Heidari et al.~\cite{heidari2019harris} & $N = 50$ & Escaping energy $E_1: 2 \to 0$; Lévy flight exponent $\beta = 1.5$ \\
-MPA & Faramarzi et al.~\cite{faramarzi2020marine} & $N = 50$ & $P = 0.5$; $\mathrm{FADs} = 0.2$; Lévy exponent $\beta = 1.5$ \\
+HHO & Heidari et al.~\cite{heidari2019harris} & $N = 50$ & Escaping energy $E_1: 2 \to 0$; L\'{e}vy flight exponent $\beta = 1.5$ \\
+MPA & Faramarzi et al.~\cite{faramarzi2020marine} & $N = 50$ & $P = 0.5$; $\mathrm{FADs} = 0.2$; L\'{e}vy exponent $\beta = 1.5$ \\
 L-SHADE & Tanabe \& Fukunaga~\cite{tanabe2014improving} & $N_{\text{init}} = 18D \to N_{\min} = 4$ & $H = 6$; $p_{\text{rate}} = 0.11$; archive rate $r_{\text{arc}} = 2.6$; $M_F = M_{CR} = 0.5$ \\
 QPSO & Sun et al.~\cite{sun2004particle,sun2012convergence} & $N = 50$ & Contraction--expansion $\alpha: 1.0 \to 0.5$ (linear) \\
-ARDO (2026) & Liu et al.~\cite{liu2026ardo} & $N = 50$ & $\beta = 1.5$; $\sigma = 0.01$; $t_r = 0.9$; $c_1 = 0.3$; $c_2 = 0.4$; $c_{\text{up}} = 0.1$; $c_{\text{down}} = 0.5$ \\
-PAC (2026) & Farzi-Veijouyeh et al.~\cite{farzi2026pac} & $N_{\text{init}} = 30$ & $\mathrm{MPS} = 40$; $\mu_{\text{chaos}} = 4.0$; $\gamma_{\text{cr}} = 0.05$; $\mu_{\text{mut}} = 0.02$; $(P_L, P_{\text{cr}}, P_T, P_E, P_m) = (0.3, 0.1, 0.4, 0.1, 0.1)$ \\
-POA (2026) & Braik \& Al-Hiary~\cite{braik2026poa} & $N = 100$ & $c_1 = c_2 = 2.0$; $\beta_0 = 1.0$; $\alpha = 10.0$; $P_x = 1750$; $E_x = 1000$ \\
+ARDO (2026) & Liu et al.~\cite{liu2026adaptive} & $N = 50$ & $\beta = 1.5$; $\sigma = 0.01$; $t_r = 0.9$; $c_1 = 0.3$; $c_2 = 0.4$; $c_{\text{up}} = 0.1$; $c_{\text{down}} = 0.5$ \\
+PAC (2026) & Farzi-Veijouyeh et al.~\cite{farzi2026propagation} & $N_{\text{init}} = 30$ & $\mathrm{MPS} = 40$; $\mu_{\text{chaos}} = 4.0$; $\gamma_{\text{cr}} = 0.05$; $\mu_{\text{mut}} = 0.02$; $(P_L, P_{\text{cr}}, P_T, P_E, P_m) = (0.3, 0.1, 0.4, 0.1, 0.1)$ \\
+POA (2026) & Braik \& Al-Hiary~\cite{braik2026phong} & $N = 100$ & $c_1 = c_2 = 2.0$; $\beta_0 = 1.0$; $\alpha = 10.0$; $P_x = 1750$; $E_x = 1000$ \\
 \bottomrule
 \end{tabular}%
 }
-\end{table*}
+\end{table}
 
 \subsection{Evaluation Protocol and Statistical Tests}\label{subsec:protocol}
-Every algorithm is executed for $30$ independent runs per benchmark problem. Following Zhong et al.~\cite{zhong2025starfish}, Q-SFOA and classical SFOA use $N = 50$ and $T_{\max} = 2000$, yielding $N(T_{\max} + 1) = 100,050$ total function evaluations (FEs) per run ($50$ initial plus $2000 \times 50$ iterative evaluations). The eight external competitors are governed by a strict evaluation wrapper capped at $\mathrm{MaxFEs} = 100,000$ (a $0.05\%$ margin relative to SFOA's $T_{\max}=2000$ loop). The 5-qubit statevector simulator in Q-SFOA was verified against PennyLane's \texttt{default.qubit} backend across randomized angle tensors to within $< 10^{-10}$ maximum absolute discrepancy.
+Every algorithm is executed for $30$ independent runs per benchmark problem. Following Zhong et al.~\cite{zhong2025starfish}, Q-SFOA and classical SFOA use $N = 50$ and $T_{\max} = 2000$, yielding $N(T_{\max} + 1) = 100{,}050$ total function evaluations (FEs) per run ($50$ initial plus $2000 \times 50$ iterative evaluations). The eight external competitors are governed by a strict evaluation wrapper capped at $\mathrm{MaxFEs} = 100{,}000$ (a $0.05\%$ initialization offset relative to SFOA's $T_{\max}=2000$ loop). The 5-qubit statevector simulator in Q-SFOA was verified against PennyLane's \texttt{default.qubit} backend across randomized angle tensors to within $< 10^{-10}$ maximum absolute discrepancy.
 
-All experiments were executed in Python~3.14 on Windows with single-threaded BLAS/OpenMP isolation (\texttt{OMP\_NUM\_THREADS=1}, \texttt{OPENBLAS\_NUM\_THREADS=1}, \texttt{MKL\_NUM\_THREADS=1}) to guarantee fair per-run wall-clock runtime measurements. Pairwise statistical significance is assessed using the two-sided Wilcoxon signed-rank test at $\alpha = 0.05$~\cite{wilcoxon1945individual}, summarized as wins/ties/losses ($+/=/ -$) of Q-SFOA versus each baseline. Multi-algorithm rankings are computed via the tie-aware Friedman test~\cite{friedman1937use,derrac2011practical} with tie tolerance $10^{-8}$, reporting average ranks ($1.00 = \text{best}$), Friedman $\chi^2$ statistics, and exact $p$-values.
+All experiments were executed in Python~3.14 on Windows with single-threaded BLAS/OpenMP isolation (\texttt{OMP\_NUM\_THREADS=1}, \texttt{OPENBLAS\_NUM\_THREADS=1}, \texttt{MKL\_NUM\_THREADS=1}) to guarantee fair per-run wall-clock runtime measurements. Multi-algorithm rankings are evaluated via the tie-aware Friedman test~\cite{friedman1937use,derrac2011practical} with tie tolerance $10^{-8}$, reporting average ranks ($1.00 = \text{best}$), Friedman $\chi^2$ statistics, and exact $p$-values. When the omnibus Friedman null hypothesis is rejected, family-wise Type-I error is controlled using the step-down Holm--Bonferroni post-hoc procedure~\cite{holm1979simple,derrac2011practical} with Q-SFOA as control algorithm ($\alpha = 0.05$, $\mathrm{SE} = \sqrt{k(k+1)/(6N_{\text{func}})}$). Pairwise significance across 30-run distributions is additionally assessed via the two-sided Wilcoxon signed-rank test at $\alpha = 0.05$~\cite{wilcoxon1945individual}, summarized as wins/ties/losses ($+/=/ -$) of Q-SFOA versus each baseline.

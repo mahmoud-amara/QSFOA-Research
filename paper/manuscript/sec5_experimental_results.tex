@@ -1,109 +1,103 @@
 \section{Experimental Results and Discussion}\label{sec:results}
 
 \subsection{Standalone Performance Profile Across All 106 Benchmarks}\label{subsec:res_table6}
-Tables~\ref{tab:table6_qsfoa} and~\ref{tab:table6b_qsfoa_extended} report the complete 30-run descriptive statistics (Best, Mean, Worst, standard deviation, and cumulative 30-run CPU time) achieved by Q-SFOA across all 65 baseline benchmark functions (24 Classical, 29 CEC~2017 at $D=10$, and 12 CEC~2022 at $D=10$) and the 41 extended high-complexity functions (29 CEC~2017 at $D=30$ and 12 CEC~2022 at $D=20$). On the Classical suite, Q-SFOA attains the exact theoretical optimum $0.00$ with zero variance on nine $D=30$ problems ($F_1$--$F_5, F_9, F_{11}, F_{13}, F_{15}$) and reaches global optima on all six fixed-dimension multimodal tasks ($F_{19}$--$F_{24}$) with standard deviations below $10^{-12}$. On CEC~2017 ($D=10$), Q-SFOA solves $F_1, F_3, F_4, F_6, F_9$ to $10^{-6}$--$10^{-14}$ error, while on CEC~2022 ($D=10, 20$) it maintains tight consistency across basic and composition functions such as $F_1, F_3, F_5, F_9$.
-
-\input{\tablesdir/table_6_qsfoa_stats.tex}
+Complete 30-run descriptive statistics (Best, Mean, Worst, standard deviation, and cumulative 30-run wall-clock CPU time) for Q-SFOA across all 65 baseline benchmarks (24 Classical, 29 CEC~2017 at $D=10$, and 12 CEC~2022 at $D=10$) and the 41 extended high-complexity benchmarks (29 CEC~2017 at $D=30$ and 12 CEC~2022 at $D=20$) are provided in **Tables~S1 and~S2 of the Supplementary Material**. On the Classical suite, Q-SFOA attains the exact global optimum $0.00$ with zero variance across all 30 runs on nine $D=30$ problems ($F_1$--$F_5, F_9, F_{11}, F_{13}, F_{15}$) and converges to the global optima of all six fixed-dimension multimodal tasks ($F_{19}$--$F_{24}$) with standard deviations below $10^{-12}$. On CEC~2017 ($D=10$), Q-SFOA solves $F_1, F_3, F_4, F_6, F_9$ to $10^{-6}$--$10^{-14}$ error, and on CEC~2022 ($D=10, 20$) it maintains tight repeatability across basic and composition tasks ($F_1, F_3, F_5, F_9$).
 
 \subsection{Component Ablation Study}\label{subsec:res_ablation}
-To isolate the contribution of each architectural mechanism, Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} compare five controlled variants across 16 benchmark functions at $D=30$ (30 runs each): \emph{Base} (classical SFOA), \emph{PQC\_Only} (5-qubit ring-entangled PQC in exploration only, classical exploitation), \emph{NoPQC} (classical exploration + personal-anchored subspace tunneling with $\mathbf{g}=\mathbf{X}_{\text{best}}$), \emph{NoCNOT} (full Q-SFOA with ring $\mathrm{CNOT}$ entanglement disabled), and \emph{Full} (complete Q-SFOA).
+To isolate the contribution of each architectural component, Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} compare five controlled variants across 16 benchmark functions at $D=30$ (30 runs each): \emph{Base} (classical SFOA), \emph{PQC\_Only} (5-qubit ring-entangled PQC in exploration only, classical exploitation), \emph{NoPQC} (classical exploration + personal-anchored subspace tunneling with $\mathbf{g}=\mathbf{X}_{\text{best}}$), \emph{NoCNOT} (full Q-SFOA with ring $\mathrm{CNOT}$ entanglement disabled), and \emph{Full} (complete Q-SFOA).
 
-The omnibus Friedman test confirms highly significant differences among the five variants ($\chi^2 = 41.3500$, $p = 2.2747 \times 10^{-8}$). Three clear mechanistic findings emerge from Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation}:
+The omnibus Friedman test confirms highly significant differences among the five variants ($\chi^2 = 41.3500$, $p = 2.2747 \times 10^{-8}$). Under Holm--Bonferroni post-hoc correction with \emph{Full} Q-SFOA as control ($\mathrm{SE}=0.5590$), \emph{Full} Q-SFOA significantly outperforms \emph{Base} ($p_{\text{Holm}} = 1.83 \times 10^{-5}$) and \emph{PQC\_Only} ($p_{\text{Holm}} = 1.06 \times 10^{-4}$). Three mechanistic findings emerge from Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation}:
 \begin{enumerate}
-    \item \emph{Synergy of PQC and Subspace Tunneling:} Relative to \emph{Base} (rank $4.5000$) and \emph{PQC\_Only} (rank $4.2500$), \emph{Full} Q-SFOA improves the combined rank to $1.9375$ and achieves statistically significant Wilcoxon wins on $15/16$ functions versus \emph{Base} ($15/1/0$) and $14/16$ versus \emph{PQC\_Only} ($14/2/0$). Adding only the exploration PQC reduces CEC~2017 rank from $4.7000$ to $4.2000$ at just $+1.77\%$ runtime overhead, whereas coupling it with subspace tunneling unlocks major gains on both classical and CEC landscapes.
-    \item \emph{Role of the 5-Qubit Entangled Arm Guide on Shifted/Hybrid CEC Landscapes:} While \emph{NoPQC} ranks first on the six Classical tasks ($1.3333$) where $\mathbf{X}_{\text{best}}$ directly tracks zero-symmetric basins, it degrades to $2.3000$ on the ten shifted, rotated, and hybrid/composition CEC~2017 functions. By contrast, \emph{Full} Q-SFOA achieves rank \textbf{1.5000 (\#1)} on CEC~2017, outperforming \emph{NoPQC} $4/6/0$ on CEC~2017 ($p < 0.05$ on $F_1, F_9, F_{13}, F_{15}$) and reducing mean error on hybrid $F_{13}$ from $3.97 \times 10^3$ to $1.80 \times 10^3$.
+    \item \emph{Synergy of PQC and Subspace Tunneling:} Relative to \emph{Base} (rank $4.5000$) and \emph{PQC\_Only} (rank $4.2500$), \emph{Full} Q-SFOA improves the combined rank to $1.9375$ and achieves statistically significant Wilcoxon wins on $15/16$ functions versus \emph{Base} ($15/1/0$) and $14/16$ versus \emph{PQC\_Only} ($14/2/0$). Adding only the exploration PQC lowers the CEC~2017 rank from $4.7000$ to $4.2000$ at just $+1.77\%$ runtime overhead, whereas coupling it with subspace tunneling drives broad gains across both classical and CEC landscapes.
+    \item \emph{Role of the 5-Qubit Entangled Arm Guide on Shifted/Hybrid CEC Landscapes:} While \emph{NoPQC} ranks first on the six Classical tasks ($1.3333$) where $\mathbf{X}_{\text{best}}$ directly tracks zero-symmetric basins, it degrades to $2.3000$ on the ten shifted, rotated, and hybrid/composition CEC~2017 functions. By contrast, \emph{Full} Q-SFOA achieves rank \textbf{1.5000 (\#1)} on CEC~2017, defeating \emph{NoPQC} $4/6/0$ on CEC~2017 ($p < 0.05$ on $F_1, F_9, F_{13}, F_{15}$) and cutting mean error on hybrid $F_{13}$ from $3.97 \times 10^3$ to $1.80 \times 10^3$.
     \item \emph{Value and Efficiency of Ring $\mathrm{CNOT}$ Entanglement:} Removing ring $\mathrm{CNOT}$ gates (\emph{NoCNOT}) worsens the CEC~2017 rank from $1.5000$ to $2.3000$ and overall rank from $1.9375$ to $2.3750$, with \emph{Full} defeating \emph{NoCNOT} $2/13/1$ overall (including $F_{26}$, $p = 2.09 \times 10^{-4}$). Remarkably, \emph{Full} Q-SFOA incurs only $+14.26\%$ runtime overhead ($7.052\text{ s}$ vs.\ $6.172\text{ s}$ for \emph{Base}), running faster than both \emph{NoPQC} ($+17.95\%$) and \emph{NoCNOT} ($+20.22\%$) because its vectorized 32-amplitude tensor evaluation avoids scalar loops and faster basin convergence reduces boundary-reversion retries.
 \end{enumerate}
 
 \input{\tablesdir/table_ablation.tex}
-\begin{figure*}[!t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig1_ablation_study.pdf}
 \caption{Component ablation study across 16 functions ($D=30$, 30 runs): (a) tie-aware Friedman average ranks across subsets, and (b) mean runtime overhead versus CEC 2017 rank.}
 \label{fig:ablation}
-\end{figure*}
+\end{figure}
 
 \subsection{Overall 10-Algorithm Ranking and Computational Efficiency}\label{subsec:res_10algos_summary}
-Table~\ref{tab:10algos_summary} and Fig.~\ref{fig:friedman_pareto} synthesize the 10-algorithm statistical comparison across all benchmark views. Under the tie-aware Friedman test ($\mathrm{tol}=10^{-8}$), global differences are overwhelming across every suite, with $\chi^2 = 237.04$ ($p = 5.41 \times 10^{-46}$) on the 62-function Exact SFOA Suite and $\chi^2 = 283.29$ ($p = 9.10 \times 10^{-56}$) on the 65-function High-Complexity Suite.
+Table~\ref{tab:10algos_summary} and Fig.~\ref{fig:friedman_pareto} synthesize the 10-algorithm statistical comparison across all benchmark views. Under the tie-aware Friedman test ($\mathrm{tol}=10^{-8}$), omnibus differences are overwhelming across every suite, with $\chi^2 = 237.04$ ($p = 5.41 \times 10^{-46}$) on the 62-function Exact SFOA Suite and $\chi^2 = 283.29$ ($p = 9.10 \times 10^{-56}$) on the 65-function High-Complexity Suite.
 
 Across both comprehensive suites, Q-SFOA secures \textbf{Rank~\#3 overall}:
 \begin{itemize}
-    \item \textbf{Exact SFOA Suite (62 Functions):} L-SHADE ($3.0403$), MPA ($3.5403$), \textbf{Q-SFOA ($3.7661$)}, SFOA ($4.5323$), ARDO ($4.8468$), PAC ($5.7581$), QPSO ($6.2419$), POA ($7.3145$), HHO ($7.4032$), and WOA ($8.5565$). Q-SFOA beats classical SFOA $17/42/3$ and quantum baseline QPSO $40/16/6$, while decisively outperforming all three 2026 baselines (ARDO $27/21/14$, PAC $36/21/5$, POA $53/5/4$).
-    \item \textbf{High-Complexity Suite (65 Functions, $D=30/20$):} L-SHADE ($2.4692$), MPA ($3.6000$), \textbf{Q-SFOA ($4.0308$)}, ARDO ($4.0538$), QPSO ($5.6077$), SFOA ($5.6462$), PAC ($5.7462$), HHO ($7.1385$), POA ($8.2077$), and WOA ($8.5000$). Here, Q-SFOA's improvement over SFOA widens sharply to $35/29/1$ ($53.8\%$ significant wins with only $1$ loss), and it maintains strong margins over QPSO ($34/18/13$), PAC ($37/23/5$), HHO ($47/12/6$), WOA ($56/8/1$), and POA ($61/3/1$).
+    \item \textbf{Exact SFOA Suite (62 Functions):} L-SHADE ($3.0403$), MPA ($3.5403$), \textbf{Q-SFOA ($3.7661$)}, SFOA ($4.5323$), ARDO ($4.8468$), PAC ($5.7581$), QPSO ($6.2419$), POA ($7.3145$), HHO ($7.4032$), and WOA ($8.5565$). Under Holm post-hoc testing ($\mathrm{SE}=0.5438$, Table~\ref{tab:10algos_summary}(b)), Q-SFOA significantly outperforms WOA ($p_{\text{Holm}}=1.14 \times 10^{-17}$), HHO ($p_{\text{Holm}}=1.80 \times 10^{-10}$), POA ($p_{\text{Holm}}=4.75 \times 10^{-10}$), QPSO ($p_{\text{Holm}}=3.17 \times 10^{-5}$), and PAC ($p_{\text{Holm}}=1.25 \times 10^{-3}$), while remaining statistically indistinguishable from top-ranked L-SHADE ($p_{\text{Holm}}=0.477$) and MPA ($p_{\text{Holm}}=0.678$). Notably, taking L-SHADE as control reveals that only Q-SFOA ($p_{\text{Holm}}=0.364$) and MPA ($p_{\text{Holm}}=0.364$) remain statistically tied with L-SHADE, whereas classical SFOA ($p_{\text{Holm}}=1.82 \times 10^{-2}$) and ARDO ($p_{\text{Holm}}=3.57 \times 10^{-3}$) fall significantly behind. In pairwise Wilcoxon tests (Table~\ref{tab:10algos_summary}(c)), Q-SFOA defeats SFOA $17/42/3$, QPSO $40/16/6$, ARDO $27/21/14$, PAC $36/21/5$, and POA $53/5/4$.
+    \item \textbf{High-Complexity Suite (65 Functions, $D=30/20$):} L-SHADE ($2.4692$), MPA ($3.6000$), \textbf{Q-SFOA ($4.0308$)}, ARDO ($4.0538$), QPSO ($5.6077$), SFOA ($5.6462$), PAC ($5.7462$), HHO ($7.1385$), POA ($8.2077$), and WOA ($8.5000$). Under Holm post-hoc testing ($\mathrm{SE}=0.5311$), Q-SFOA achieves statistically significant superiority over six competitors---WOA ($p_{\text{Holm}}=3.54 \times 10^{-16}$), POA ($p_{\text{Holm}}=3.02 \times 10^{-14}$), HHO ($p_{\text{Holm}}=3.41 \times 10^{-8}$), PAC ($p_{\text{Holm}}=7.43 \times 10^{-3}$), classical SFOA ($p_{\text{Holm}}=1.18 \times 10^{-2}$), and QPSO ($p_{\text{Holm}}=1.19 \times 10^{-2}$)---remains statistically tied with MPA ($p_{\text{Holm}}=0.835$) and ARDO ($p_{\text{Holm}}=0.966$), and trails only L-SHADE ($p_{\text{Holm}}=1.19 \times 10^{-2}$). Pairwise Wilcoxon wins over SFOA widen to $35/29/1$ ($53.8\%$ significant wins with only one loss).
 \end{itemize}
 
-Panel~(b) of Fig.~\ref{fig:friedman_pareto} and Table~\ref{tab:10algos_summary}(c) reveal the accuracy--runtime Pareto frontier at $D=30$. While L-SHADE and ARDO achieve lower ranks on rotated CEC functions, their population-history/archive management and $N \times N$ spectral eigendecomposition incur $11.810\text{ s/run}$ and $10.802\text{ s/run}$, respectively, on CEC~2017 ($D=30$). Q-SFOA requires just $5.275\text{ s/run}$---running \textbf{$2.24\times$ faster than L-SHADE} and \textbf{$2.05\times$ faster than ARDO}---and lies directly on the non-dominated Pareto frontier alongside QPSO, MPA, and L-SHADE, shifting strictly down-left relative to classical SFOA's rank ($5.6462 \to 4.0308$).
+Panel~(b) of Fig.~\ref{fig:friedman_pareto} and Table~\ref{tab:10algos_summary}(d) illustrate the accuracy--runtime Pareto frontier at $D=30$. While L-SHADE and ARDO obtain lower ranks on rotated CEC functions, their population-history/archive management and $N \times N$ spectral eigendecomposition incur $11.810\text{ s/run}$ and $10.802\text{ s/run}$, respectively, on CEC~2017 ($D=30$). Q-SFOA requires just $5.275\text{ s/run}$---executing \textbf{$2.24\times$ faster than L-SHADE} and \textbf{$2.05\times$ faster than ARDO}---and lies directly on the non-dominated Pareto frontier alongside QPSO, MPA, and L-SHADE, shifting strictly down-left relative to SFOA ($5.6462 \to 4.0308$).
 
 \input{\tablesdir/table_10algos_summary.tex}
-\begin{figure*}[!t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig6_friedman_pareto.pdf}
 \caption{Global statistical ranking and computational efficiency: (a) 10-algorithm tie-aware Friedman ranks on the 62-function SFOA suite and 65-function high-complexity suite, and (b) accuracy--runtime Pareto frontier ($D=30$).}
 \label{fig:friedman_pareto}
-\end{figure*}
+\end{figure}
 
 \subsection{Suite-Level Performance, Convergence, and Stability}\label{subsec:res_suites}
-Detailed per-function results (Mean $\pm$ Std) for the five benchmark suites are presented in Tables~\ref{tab:classical_d30}--\ref{tab:cec2022_d20}, accompanied by convergence trajectories in Figs.~\ref{fig:conv_classical}--\ref{fig:conv_cec22} and 30-run error distributions in Fig.~\ref{fig:boxplots}.
+Per-function comparisons (Mean $\pm$ Std) on the pivotal CEC~2017 ($D=30$) suite are presented inline in Table~\ref{tab:cec2017_d30}, while complete per-function tables for Classical ($D=30$), CEC~2017 ($D=10$), CEC~2022 ($D=10$), and CEC~2022 ($D=20$) are provided in **Supplementary Tables~S3--S6**. Convergence trajectories across representative benchmarks appear in Figs.~\ref{fig:conv_classical}--\ref{fig:conv_cec22}, and 30-run final error distributions are shown in Fig.~\ref{fig:boxplots}.
 
 \begin{itemize}
-    \item \textbf{Classical Suite ($D=30$ / fixed, Table~\ref{tab:classical_d30} and Fig.~\ref{fig:conv_classical}):} Q-SFOA achieves \textbf{Rank~\#2} ($4.0833$), trailing only PAC ($3.8542$) and outperforming L-SHADE ($4.1667$), MPA ($4.5000$), HHO ($4.7917$), SFOA ($5.2500$), ARDO ($6.0417$), WOA ($6.8125$), QPSO ($6.8958$), and POA ($8.6042$). Against classical SFOA, Q-SFOA records zero losses ($5/19/0$ Wilcoxon), improving precision by orders of magnitude on $F_6, F_7, F_{12}, F_{17}, F_{18}$ ($F_7$: $1.99 \times 10^{-5} \to 9.13 \times 10^{-7}$; $F_{18}$: $2.25 \times 10^{-3} \to 5.90 \times 10^{-7}$). As illustrated in Fig.~\ref{fig:conv_classical}, Q-SFOA preserves SFOA's rapid collapse on $F_1$ while avoiding premature stagnation on non-separable $F_6, F_7, F_{12}, F_{17}$.
-    \item \textbf{CEC~2017 ($D=10$, Table~\ref{tab:cec2017_d10}):} Q-SFOA ranks \textbf{\#3} ($3.5690$) behind L-SHADE ($2.2759$) and MPA ($2.8793$), ahead of SFOA ($4.1379$, $9/19/1$), ARDO ($4.1552$, $12/12/5$), QPSO ($5.9138$, $20/6/3$), POA ($6.3793$, $24/3/2$), PAC ($7.0000$, $24/4/1$), HHO ($9.0000$, $29/0/0$), and WOA ($9.6897$, $29/0/0$). The cosine-annealed $G_P(t)$ and subspace tunneling particularly strengthen multimodal $F_5, F_7, F_8$ and hybrid $F_{12}, F_{15}$--$F_{17}$.
-    \item \textbf{CEC~2017 ($D=30$, Table~\ref{tab:cec2017_d30} and Fig.~\ref{fig:conv_cec17}):} Increasing dimensionality exposes classical SFOA's $5/D$ exploration bottleneck, dropping SFOA to Rank~\#6 ($5.9310$). Q-SFOA improves to Rank~\#4 ($4.0000$) and achieves a \textbf{clean 29/29 mean sweep over classical SFOA} with \textbf{25/4/0 Wilcoxon wins} (zero losses), winning $10/10$ hybrid and $8/10$ composition functions significantly (e.g., $F_9$: $2520 \to 975$; $F_{12}$: $1.19 \times 10^5 \to 3.20 \times 10^4$; $F_{13}$: $9190 \to 1800$; $F_{30}$: $7780 \to 5710$). On $F_{27}$, Q-SFOA achieves the best overall mean ($3.21 \times 10^3$) among all 10 optimizers. Fig.~\ref{fig:conv_cec17} shows Q-SFOA tracking MPA and ARDO closely across early and mid-budget iterations on $F_6, F_9, F_{13}, F_{30}$ where SFOA flattens early.
-    \item \textbf{CEC~2022 ($D=10$ and $D=20$, Tables~\ref{tab:cec2022_d10}--\ref{tab:cec2022_d20} and Fig.~\ref{fig:conv_cec22}):} At $D=10$, Q-SFOA ranks \textbf{\#3} on both the 9-function subset ($3.5556$) and full 12-function suite ($3.5000$), outperforming SFOA ($4/6/2$), ARDO ($3/5/4$), and QPSO ($7/4/1$). At $D=20$, Q-SFOA ranks \#4 ($4.0000$ vs.\ SFOA's $5.7500$) with $5/6/1$ Wilcoxon wins over SFOA (significantly better on $F_3, F_5, F_7, F_8, F_{12}$) and $5/5/2$ over QPSO.
-    \item \textbf{Run-to-Run Stability (Fig.~\ref{fig:boxplots}):} Across eight challenging CEC~2017 ($D=30$) and CEC~2022 ($D=20$) functions, Q-SFOA drastically compresses the interquartile range and upper-tail outliers exhibited by SFOA, WOA, HHO, PAC, and POA (notably on CEC17 $F_6, F_9, F_{12}, F_{13}, F_{30}$ and CEC22 $F_3, F_5$).
+    \item \textbf{Classical Suite ($D=30$ / fixed, Table~S3 and Fig.~\ref{fig:conv_classical}):} Q-SFOA achieves \textbf{Rank~\#2} ($4.0833$), trailing only PAC ($3.8542$) and outperforming L-SHADE ($4.1667$), MPA ($4.5000$), HHO ($4.7917$), SFOA ($5.2500$), ARDO ($6.0417$), WOA ($6.8125$), QPSO ($6.8958$), and POA ($8.6042$). Against classical SFOA, Q-SFOA records zero losses ($5/19/0$ Wilcoxon), improving precision by orders of magnitude on $F_6, F_7, F_{12}, F_{17}, F_{18}$ ($F_7$: $1.99 \times 10^{-5} \to 9.13 \times 10^{-7}$; $F_{18}$: $2.25 \times 10^{-3} \to 5.90 \times 10^{-7}$). As shown in Fig.~\ref{fig:conv_classical}, Q-SFOA retains SFOA's rapid collapse on $F_1$ while avoiding premature stagnation on non-separable $F_6, F_7, F_{12}, F_{17}$.
+    \item \textbf{CEC~2017 ($D=10$, Table~S4):} Q-SFOA ranks \textbf{\#3} ($3.5690$) behind L-SHADE ($2.2759$) and MPA ($2.8793$), ahead of SFOA ($4.1379$, $9/19/1$), ARDO ($4.1552$, $12/12/5$), QPSO ($5.9138$, $20/6/3$), POA ($6.3793$, $24/3/2$), PAC ($7.0000$, $24/4/1$), HHO ($9.0000$, $29/0/0$), and WOA ($9.6897$, $29/0/0$). The cosine-annealed $G_P(t)$ and subspace tunneling particularly strengthen multimodal $F_5, F_7, F_8$ and hybrid $F_{12}, F_{15}$--$F_{17}$, with a single narrow statistical loss against SFOA on a nearly saturated low-dimensional case.
+    \item \textbf{CEC~2017 ($D=30$, Table~\ref{tab:cec2017_d30} and Fig.~\ref{fig:conv_cec17}):} Increasing dimensionality exposes classical SFOA's $5/D$ exploration bottleneck, dropping SFOA to Rank~\#6 ($5.9310$). Q-SFOA rises to Rank~\#4 ($4.0000$) and achieves a \textbf{clean 29/29 mean sweep over classical SFOA} with \textbf{25/4/0 Wilcoxon wins} (zero losses), winning $10/10$ hybrid and $8/10$ composition functions significantly (e.g., $F_9$: $2520 \to 975$; $F_{12}$: $1.19 \times 10^5 \to 3.20 \times 10^4$; $F_{13}$: $9190 \to 1800$; $F_{30}$: $7780 \to 5710$). On $F_{27}$, Q-SFOA attains the lowest overall mean ($3.21 \times 10^3$) among all 10 optimizers. Fig.~\ref{fig:conv_cec17} shows Q-SFOA tracking MPA and ARDO closely across early and mid-budget iterations on $F_6, F_9, F_{13}, F_{30}$ where SFOA flattens early.
+    \item \textbf{CEC~2022 ($D=10$ and $D=20$, Tables~S5--S6 and Fig.~\ref{fig:conv_cec22}):} At $D=10$, Q-SFOA ranks \textbf{\#3} on both the 9-function subset ($3.5556$) and full 12-function suite ($3.5000$), outperforming SFOA ($4/6/2$), ARDO ($3/5/4$), and QPSO ($7/4/1$). At $D=20$, Q-SFOA ranks \#4 ($4.0000$ vs.\ SFOA's $5.7500$) with $5/6/1$ Wilcoxon wins over SFOA (significantly better on $F_3, F_5, F_7, F_8, F_{12}$) and $5/5/2$ over QPSO.
+    \item \textbf{Run-to-Run Stability (Fig.~\ref{fig:boxplots}):} Across eight challenging CEC~2017 ($D=30$) and CEC~2022 ($D=20$) functions, Q-SFOA markedly compresses the interquartile range and upper-tail outliers exhibited by SFOA, WOA, HHO, PAC, and POA (notably on CEC17 $F_6, F_9, F_{12}, F_{13}, F_{30}$ and CEC22 $F_3, F_5$).
 \end{itemize}
 
-\input{\tablesdir/table_10algos_classical_d30.tex}
-\input{\tablesdir/table_10algos_cec2017_d10.tex}
 \input{\tablesdir/table_10algos_cec2017_d30.tex}
-\input{\tablesdir/table_10algos_cec2022_d10.tex}
-\input{\tablesdir/table_10algos_cec2022_d20.tex}
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig2_convergence_classical_d30.pdf}
 \caption{Mean convergence curves across all 10 algorithms on six representative Classical benchmark functions ($D=30$, 100,000 FEs).}
 \label{fig:conv_classical}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig3_convergence_cec2017_d30.pdf}
 \caption{Mean error convergence curves ($f(x) - f^*$) across all 10 algorithms on eight representative CEC 2017 functions ($D=30$, 100,000 FEs).}
 \label{fig:conv_cec17}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig4_convergence_cec2022_d20.pdf}
 \caption{Mean error convergence curves ($f(x) - f^*$) across all 10 algorithms on six representative CEC 2022 functions ($D=20$, 100,000 FEs).}
 \label{fig:conv_cec22}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig5_boxplots_stability.pdf}
 \caption{Distribution of 30-run final error ($f(x) - f^*$) across all 10 algorithms on eight challenging CEC 2017 ($D=30$) and CEC 2022 ($D=20$) functions.}
 \label{fig:boxplots}
-\end{figure*}
+\end{figure}
 
 \subsection{High-Dimensional Scalability ($D = 30$ to $5000$)}\label{subsec:res_scalability}
-To evaluate scalability against Table~8 of Zhong et al.~\cite{zhong2025starfish}, Table~\ref{tab:table8_scalability} and Fig.~\ref{fig:scalability} compare Q-SFOA and classical SFOA on $F_1$--$F_{18}$ across $D \in \{30, 100, 500, 1000, 5000\}$. Across all $5 \times 18 = 90$ `(dimension, function)` pairs, Q-SFOA achieves \textbf{zero significant losses} ($5/13/0$ at $D=30$ and $D=100$; $6/12/0$ at $D=500, 1000, 5000$). Every zero-optimum function solved by SFOA ($F_1$--$F_5, F_9, F_{11}, F_{13}$--$F_{16}$) remains solved to exact machine precision ($0.00$ or $4.44 \times 10^{-16}$) up to $D = 5000$. Simultaneously, on the six non-saturated multimodal and penalized landscapes ($F_6, F_7, F_{10}, F_{12}, F_{17}, F_{18}$), Q-SFOA wins significantly on all six at $D \ge 500$; most notably, on high-dimensional Schwefel ($F_{10}$), Q-SFOA widens its relative accuracy advantage over SFOA to $+28.2\%$ at $D=500$, $+49.5\%$ at $D=1000$ ($-8.29 \times 10^4$ vs.\ $-5.55 \times 10^4$), and $+40.2\%$ at $D=5000$ ($-1.77 \times 10^5$ vs.\ $-1.26 \times 10^5$).
+To evaluate scalability matching Table~8 of Zhong et al.~\cite{zhong2025starfish}, Table~\ref{tab:table8_scalability} and Fig.~\ref{fig:scalability} compare Q-SFOA and classical SFOA on $F_1$--$F_{18}$ across $D \in \{30, 100, 500, 1000, 5000\}$. Across all $5 \times 18 = 90$ `(dimension, function)` pairs, Q-SFOA incurs \textbf{zero significant losses} ($5/13/0$ at $D=30$ and $D=100$; $6/12/0$ at $D=500, 1000, 5000$). Every zero-optimum function solved by SFOA ($F_1$--$F_5, F_9, F_{11}, F_{13}$--$F_{16}$) remains solved to exact machine precision ($0.00$ or $4.44 \times 10^{-16}$) up to $D = 5000$. Simultaneously, on the six non-saturated multimodal and penalized landscapes ($F_6, F_7, F_{10}, F_{12}, F_{17}, F_{18}$), Q-SFOA wins significantly on all six at $D \ge 500$; most notably, on high-dimensional Schwefel ($F_{10}$), Q-SFOA widens its relative accuracy gain over SFOA to $+28.2\%$ at $D=500$, $+49.5\%$ at $D=1000$ ($-8.29 \times 10^4$ vs.\ $-5.55 \times 10^4$), and $+40.2\%$ at $D=5000$ ($-1.77 \times 10^5$ vs.\ $-1.26 \times 10^5$).
 
-Runtime scaling in Fig.~\ref{fig:scalability}(b) corroborates Eq.~\eqref{eq:complexity}: because the 5-qubit statevector dimension ($2^5 = 32$) is constant with respect to $D$, relative quantum overhead remains modest---$+11.60\%$ at $D=30$, $+9.80\%$ at $D=100$, $+5.21\%$ at $D=500$, $+16.12\%$ at $D=1000$, and $+35.93\%$ at $D=5000$ ($27.306\text{ s}$ vs.\ $20.089\text{ s}$ per 100k-FE run), driven at extreme $D$ primarily by $D$-length vector mask generation in Eq.~\eqref{eq:subspace_mask}.
+Runtime scaling in Fig.~\ref{fig:scalability}(b) corroborates Eq.~\eqref{eq:complexity}: because the 5-qubit statevector dimension ($2^5 = 32$) is constant with respect to $D$, relative quantum overhead remains modest---$+11.60\%$ at $D=30$, $+9.80\%$ at $D=100$, $+5.21\%$ at $D=500$, $+16.12\%$ at $D=1000$, and $+35.93\%$ at $D=5000$ ($27.306\text{ s}$ vs.\ $20.089\text{ s}$ per run), driven at extreme $D$ primarily by $D$-length vector mask generation in Eq.~\eqref{eq:subspace_mask}.
 
 \input{\tablesdir/table_8_scalability.tex}
-\begin{figure*}[!t]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig7_scalability_table8.pdf}
 \caption{High-dimensional scalability ($D \in \{30, 100, 500, 1000, 5000\}$): (a) relative accuracy improvement of Q-SFOA over classical SFOA, and (b) mean per-run execution time and relative quantum overhead.}
 \label{fig:scalability}
-\end{figure*}
+\end{figure}
 
 \subsection{Discussion and Limitations}\label{subsec:discussion}
-Although Q-SFOA consistently dominates classical SFOA, QPSO, and recent 2026 baselines (ARDO on the 62-function suite, PAC, and POA) while achieving an appealing runtime--accuracy trade-off, an objective comparison highlights two boundaries where L-SHADE, MPA, or ARDO retain an advantage on rotated CEC benchmarks ($D=20, 30$):
+Although Q-SFOA consistently outperforms classical SFOA, QPSO, and recent 2026 baselines (ARDO on the 62-function suite, PAC, and POA) while establishing an attractive runtime--accuracy trade-off, an objective analysis highlights two boundaries where L-SHADE, MPA, or ARDO retain an advantage on rotated CEC benchmarks ($D=20, 30$):
 \begin{enumerate}
     \item \emph{Coordinate-Aligned Subspace Masking:} Both Q-SFOA's 5-coordinate exploration and its Bernoulli subspace mask $\mathbf{m}_i$ operate along canonical coordinate axes. While highly effective on separable and partially separable landscapes ($F_{10}$ up to $D=5000$) and hybrid partitions, non-separable rotated valleys (such as CEC~2017 $F_{10}$ and $F_{22}$) reward covariance-aligned or differential archive mutations like L-SHADE's \texttt{current-to-pbest/1}.
-    \item \emph{Fixed Population Size:} Q-SFOA preserves SFOA's fixed population $N = 50$ for simplicity and architectural parity, whereas L-SHADE deploys $N_{\text{init}} = 18D$ ($540$ agents at $D=30$) with linear population reduction to allocate broad initial basin coverage before concentrating budget on the elite region.
+    \item \emph{Fixed Population Size:} Q-SFOA retains SFOA's fixed population $N = 50$ for simplicity and architectural parity, whereas L-SHADE deploys $N_{\text{init}} = 18D$ ($540$ agents at $D=30$) with linear population reduction to allocate broad initial basin coverage before concentrating budget on the elite region.
 \end{enumerate}
-Even without adaptive population sizing or covariance rotation, Q-SFOA recovers over $1.9$ Friedman rank positions on CEC~2017 ($D=30$) relative to SFOA at less than half the runtime of L-SHADE and ARDO.
+Even without adaptive population sizing or covariance rotation, Q-SFOA recovers nearly two full Friedman rank positions on CEC~2017 ($D=30$) relative to SFOA at less than half the runtime of L-SHADE and ARDO.

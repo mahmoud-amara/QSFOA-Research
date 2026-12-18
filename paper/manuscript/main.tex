@@ -1,40 +1,47 @@
-\documentclass[journal]{IEEEtran}
+\documentclass[3p]{elsarticle}
 
-\usepackage{booktabs}
-\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs,multirow,array}
 \usepackage{graphicx}
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{cite}
-\usepackage{url}
 \usepackage{algorithm}
-\usepackage{algpseudocode}
-\usepackage{array}
+\usepackage[noend]{algpseudocode}
+\usepackage{url}
+\usepackage{lineno}
 \usepackage[hidelinks]{hyperref}
+
+\modulolinenumbers[5]
 
 % Support both local compilation (from paper/manuscript/) and Overleaf root (paper/)
 \graphicspath{{../figures/}{figures/}}
 \newcommand{\tablesdir}{../tables}
 
+\journal{Swarm and Evolutionary Computation}
+\bibliographystyle{elsarticle-num}
+
 \begin{document}
 
-\title{Q-SFOA: A Quantum-Entangled and Subspace-Tunneling Starfish Optimization Algorithm for Global and High-Dimensional Optimization}
+\begin{frontmatter}
 
-\author{
-% TODO: Add author names, affiliations, and corresponding author email before submission
-Anonymous Author(s)%
-\thanks{Manuscript drafted for IEEE Transactions / Journal submission. Experimental source code, benchmarks, and statistical archives are maintained in the Q-SFOA repository.}
-}
+\title{Q-SFOA: A Quantum-Inspired Starfish Optimization Algorithm with Ring-Entangled Circuits and Subspace Tunneling for Global Optimization}
 
-\maketitle
+% TODO: Finalize author names, affiliations, and emails before submission
+\author[a]{Author One\corref{cor1}}
+\cortext[cor1]{Corresponding author}
+\ead{author1@example.edu}
+\author[a]{Author Two}
+\address[a]{Department of Mathematics, Faculty of Science, Zagazig University, Zagazig 44519, Egypt}
 
 \begin{abstract}
-The recently proposed Starfish Optimization Algorithm (SFOA) exhibits fast convergence on separable zero-optimum benchmarks, yet suffers from sparse uncoupled $5/D$ exploration, underutilized five-arm exploitation, and origin-biased regeneration on shifted, rotated, and high-dimensional landscapes. To address these limitations without increasing evaluation budget or asymptotic complexity, this paper proposes the Quantum-Entangled and Subspace-Tunneling Starfish Optimization Algorithm (Q-SFOA). Q-SFOA establishes a structural one-to-one mapping between SFOA's five-coordinate/five-arm architecture and a shared 5-qubit ring-entangled parameterized quantum circuit ($H^{\otimes 5} \to R_y \to U_{\text{ring}} \to R_x$), simulated exactly via a 32-amplitude real statevector that vanishes analytically as swarm dispersion collapses. In exploration ($D > 5$), the circuit couples five coordinates with peer-difference dispersion; in exploitation, it weights all five arms into an entangled reference guide while $30\%$ of agents execute personal-anchored $\delta$-potential-well tunneling over an active subspace mask ($p_{\text{mask}} = \min(1, 5/D)$), supplemented by cosine-annealed phase scheduling for $D \le 5$. Across 106 function--dimension benchmarks (Classical $F_1$--$F_{24}$, official C++ CEC~2017 at $D \in \{10, 30\}$, and CEC~2022 at $D \in \{10, 20\}$, 30 runs each) against nine baseline, quantum, and 2026 competitors, Q-SFOA achieves Rank~\#3 overall on both the 62-function exact SFOA suite ($3.7661$, $\chi^2 = 237.04$, $p = 5.41 \times 10^{-46}$) and the 65-function high-complexity suite ($4.0308$, $\chi^2 = 283.29$, $p = 9.10 \times 10^{-56}$). On CEC~2017 ($D=30$), Q-SFOA sweeps classical SFOA $29/29$ by mean ($25/4/0$ Wilcoxon) while running $2.24\times$ faster than L-SHADE. A five-variant ablation confirms significant component synergy ($\chi^2 = 41.35$, $p = 2.27 \times 10^{-8}$), and scalability experiments up to $D = 5000$ yield zero significant losses across 90 benchmark pairs.
+The Starfish Optimization Algorithm (SFOA) achieves fast convergence on separable zero-optimum benchmarks, yet suffers from uncoupled $5/D$ high-dimensional exploration, uniform two-arm exploitation, and origin-biased regeneration stalling on shifted, rotated, hybrid, and composition landscapes. To address these bottlenecks without altering SFOA's evaluation budget or asymptotic complexity, this paper proposes the Quantum-Inspired Starfish Optimization Algorithm with Ring-Entangled Circuits and Subspace Tunneling (Q-SFOA). Q-SFOA maps SFOA's five-coordinate exploration and five-arm exploitation onto a classically simulated, self-annealing 5-qubit ring-entangled parameterized quantum circuit ($H^{\otimes 5} \to R_y \to U_{\text{ring}} \to R_x$) evaluated via an exact 32-amplitude real statevector. During exploration ($D > 5$), the circuit couples five coordinates with normalized peer-difference dispersion and global-best proximity; during exploitation, it weights all five arms jointly into an entangled consensus guide, while $30\%$ of agents execute personal-anchored $\delta$-potential-well tunneling over an active coordinate mask ($p_{\text{mask}} = \min(1, 5/D)$) to avoid dimensional dilution, complemented by cosine-annealed phase scheduling for $D \le 5$. Across 106 function--dimension benchmarks (24 Classical, 29 CEC~2017 at $D \in \{10, 30\}$, and 12 CEC~2022 at $D \in \{10, 20\}$, 30 runs each) against nine baseline, quantum-inspired, and 2026 competitors, Q-SFOA ranks third overall on both the 62-function exact SFOA suite ($3.7661$, $\chi^2 = 237.04$, $p = 5.41 \times 10^{-46}$) and the 65-function high-complexity suite ($4.0308$, $\chi^2 = 283.29$, $p = 9.10 \times 10^{-56}$), sweeps SFOA $29/29$ by mean ($25/4/0$ Wilcoxon) on CEC~2017 ($D=30$), and executes $2.24\times$ faster than L-SHADE. A five-variant ablation confirms significant component synergy ($\chi^2 = 41.35$, $p = 2.27 \times 10^{-8}$), and scalability experiments up to $D = 5000$ yield zero significant losses across 90 benchmark pairs.
 \end{abstract}
 
-\begin{IEEEkeywords}
-Starfish Optimization Algorithm, Quantum-Inspired Metaheuristics, Parameterized Quantum Circuit, Quantum Tunneling, Global Optimization, High-Dimensional Optimization, CEC Benchmark Suite.
-\end{IEEEkeywords}
+\begin{keyword}
+Starfish optimization algorithm \sep Quantum-inspired metaheuristics \sep Parameterized quantum circuit \sep Subspace quantum tunneling \sep Global optimization \sep CEC benchmark suite
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
 
 \input{sec1_introduction}
 \input{sec2_related_work}
@@ -43,7 +50,16 @@ Starfish Optimization Algorithm, Quantum-Inspired Metaheuristics, Parameterized 
 \input{sec5_experimental_results}
 \input{sec6_conclusion}
 
-\bibliographystyle{IEEEtran}
+\section*{CRediT authorship contribution statement}
+% TODO: Fill in exact contributor roles matching the finalized author list before submission.
+\textbf{Author One:} Conceptualization, Methodology, Supervision, Writing -- review \& editing. \textbf{Author Two:} Conceptualization, Methodology, Software, Validation, Formal analysis, Visualization, Writing -- original draft.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Data availability}
+All source code, benchmark wrappers, consolidated experimental result archives, and scripts required to reproduce the statistical analyses, tables, and figures in this study are publicly available in the Q-SFOA repository at \url{https://github.com/mahmoud-amara/QSFOA-Research}. Additional per-function descriptive statistics and secondary suite comparisons (Tables~S1--S6) are provided in the accompanying Supplementary Material.
+
 \bibliography{references}
 
 \end{document}

@@ -1,6 +1,6 @@
-\begin{table*}[!t]
+\begin{table}[!t]
 \centering
-\caption{Executive Statistical Summary Across All 10 Algorithms: (a) Tie-Aware Friedman Average Ranks (tol $=10^{-8}$), (b) Pairwise Two-Sided Wilcoxon Signed-Rank Outcomes ($+/=/ -$ at $\alpha=0.05$) of Q-SFOA vs.\ Competitors, and (c) Mean Wall-Clock Runtime per Run (s).}
+\caption{Executive Statistical Summary Across All 10 Algorithms: (a) Tie-Aware Friedman Average Ranks (tol $=10^{-8}$), (b) Friedman--Holm Post-Hoc Adjusted $p$-Values ($\alpha=0.05$, Control: Q-SFOA), (c) Pairwise Two-Sided Wilcoxon Signed-Rank Outcomes ($+/=/ -$ at $\alpha=0.05$) of Q-SFOA vs.\ Competitors, and (d) Mean Wall-Clock Runtime per Run (s).}
 \label{tab:10algos_summary}
 \scriptsize
 \setlength{\tabcolsep}{3.2pt}
@@ -27,7 +27,22 @@ CEC 2022 ($D=20$, 12) & 4.0000 & 5.7500 & 9.4167 & 8.5000 & 3.2500 & \textbf{1.9
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccccc}
 \toprule
-\multicolumn{10}{l}{\textbf{(b) Pairwise Two-Sided Wilcoxon Signed-Rank Test ($+/=/ -$, $\alpha=0.05$): Q-SFOA vs.\ 9 Competitors}} \\
+\multicolumn{10}{l}{\textbf{(b) Friedman--Holm Post-Hoc Adjusted $p$-Values ($\alpha=0.05$, Control: Q-SFOA)}} \\
+\midrule
+Benchmark View & SFOA & WOA & HHO & MPA & L-SHADE & QPSO & ARDO & PAC & POA \\
+\midrule
+Exact SFOA Suite (62, $\mathrm{SE}=0.5438$) & 4.77e-01 (ns) & \textbf{1.14e-17} ($+$) & \textbf{1.80e-10} ($+$) & 6.78e-01 (ns) & 4.77e-01 (ns) & \textbf{3.17e-05} ($+$) & 1.88e-01 (ns) & \textbf{1.25e-03} ($+$) & \textbf{4.75e-10} ($+$) \\
+High-Complexity Suite (65, $\mathrm{SE}=0.5311$) & \textbf{1.18e-02} ($+$) & \textbf{3.54e-16} ($+$) & \textbf{3.41e-08} ($+$) & 8.35e-01 (ns) & \textbf{1.19e-02} ($-$) & \textbf{1.19e-02} ($+$) & 9.66e-01 (ns) & \textbf{7.43e-03} ($+$) & \textbf{3.02e-14} ($+$) \\
+\midrule
+\multicolumn{10}{l}{\footnotesize Note: ($+$) Q-SFOA significantly outperforms competitor; ($-$) competitor significantly outperforms Q-SFOA; (ns) not significant at $\alpha=0.05$.} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+\multicolumn{10}{l}{\textbf{(c) Pairwise Two-Sided Wilcoxon Signed-Rank Test ($+/=/ -$, $\alpha=0.05$): Q-SFOA vs.\ 9 Competitors}} \\
 \midrule
 Benchmark View & SFOA & WOA & HHO & MPA & L-SHADE & QPSO & ARDO & PAC & POA \\
 \midrule
@@ -47,7 +62,7 @@ CEC 2022 ($D=20$, 12) & 5/6/1 & 12/0/0 & 11/1/0 & 3/5/4 & 0/2/10 & 5/5/2 & 2/4/6
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccccccc}
 \toprule
-\multicolumn{11}{l}{\textbf{(c) Mean Wall-Clock Runtime per Run (s) Across 30 Independent Runs}} \\
+\multicolumn{11}{l}{\textbf{(d) Mean Wall-Clock Runtime per Run (s) Across 30 Independent Runs}} \\
 \midrule
 Benchmark Suite & Q-SFOA & SFOA & WOA & HHO & MPA & L-SHADE & QPSO & ARDO & PAC & POA \\
 \midrule
@@ -59,4 +74,4 @@ CEC 2022 ($D=20$) & 7.253 & 6.475 & 2.819 & 4.074 & 4.585 & 8.118 & \textbf{2.31
 \bottomrule
 \end{tabular}%
 }
-\end{table*}
+\end{table}

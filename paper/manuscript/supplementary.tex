@@ -1,0 +1,48 @@
+\documentclass[3p]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs,multirow,array}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% Support both local compilation (from paper/manuscript/) and Overleaf root (paper/)
+\newcommand{\tablesdir}{../tables}
+
+\journal{Swarm and Evolutionary Computation}
+
+\renewcommand{\thetable}{S\arabic{table}}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Supplementary Material for ``Q-SFOA: A Quantum-Inspired Starfish Optimization Algorithm with Ring-Entangled Circuits and Subspace Tunneling for Global Optimization''}
+
+% TODO: Match author block with main.tex before submission
+\author[a]{Author One\corref{cor1}}
+\cortext[cor1]{Corresponding author}
+\ead{author1@example.edu}
+\author[a]{Author Two}
+\address[a]{Department of Mathematics, Faculty of Science, Zagazig University, Zagazig 44519, Egypt}
+
+\end{frontmatter}
+
+\section*{Overview of Supplementary Tables}
+This document provides the exhaustive per-function descriptive statistics and secondary suite comparisons supporting the main manuscript:
+\begin{itemize}
+    \item \textbf{Table~S1:} Standalone 30-run statistics (Best, Mean, Worst, STD, cumulative 30-run CPU time) of Q-SFOA across the 65 baseline benchmark functions (24 Classical, 29 CEC~2017 at $D=10$, and 12 CEC~2022 at $D=10$).
+    \item \textbf{Table~S2:} Standalone 30-run statistics of Q-SFOA across the 41 extended high-complexity benchmark functions (29 CEC~2017 at $D=30$ and 12 CEC~2022 at $D=20$).
+    \item \textbf{Table~S3:} Ten-algorithm comparison (Mean $\pm$ Std, tie-aware Friedman ranks, and pairwise Wilcoxon outcomes) on the 24 Classical benchmark functions ($D=30$ for $F_1$--$F_{18}$, fixed $D$ for $F_{19}$--$F_{24}$).
+    \item \textbf{Table~S4:} Ten-algorithm comparison on the official CEC~2017 benchmark suite at $D=10$ (29 functions).
+    \item \textbf{Table~S5:} Ten-algorithm comparison on the official CEC~2022 benchmark suite at $D=10$ (both the 9-function SFOA subset and full 12-function suite).
+    \item \textbf{Table~S6:} Ten-algorithm comparison on the official CEC~2022 benchmark suite at $D=20$ (12 functions).
+\end{itemize}
+
+\input{\tablesdir/table_6_qsfoa_stats.tex}
+\input{\tablesdir/table_10algos_classical_d30.tex}
+\input{\tablesdir/table_10algos_cec2017_d10.tex}
+\input{\tablesdir/table_10algos_cec2022_d10.tex}
+\input{\tablesdir/table_10algos_cec2022_d20.tex}
+
+\end{document}

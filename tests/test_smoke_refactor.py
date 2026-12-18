@@ -89,7 +89,7 @@ def test_tracked_publication_deliverables_exist():
 
     fig_pdfs = list(PAPER_FIGURES_DIR.glob("fig*.pdf"))
     fig_pngs = list(PAPER_FIGURES_DIR.glob("fig*.png"))
-    assert len(fig_pdfs) == 7 and len(fig_pngs) == 7
+    assert len(fig_pdfs) == 8 and len(fig_pngs) == 8
     for p in fig_pdfs + fig_pngs:
         assert p.stat().st_size > 10_000, f"Figure too small: {p}"
 

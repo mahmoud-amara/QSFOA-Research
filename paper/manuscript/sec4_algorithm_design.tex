@@ -47,6 +47,14 @@ Quantum-inspired metaheuristics adapt principles of quantum superposition, entan
 Complementarily, Quantum-behaved Particle Swarm Optimization (QPSO)~\cite{sun2004particle} replaces classical velocity vectors with a $\delta$-potential-well wave function centered at a local attractor $\mathbf{P}_i$, yielding heavy-tailed exponential-logarithmic tunneling steps scaled by $|\mathbf{M}_{\text{best}} - \mathbf{X}_i|$ and a contraction--expansion coefficient $\beta(t)$. By combining a 5-qubit PQC in both search phases with a personal-anchored subspace form of $\delta$-potential-well tunneling, the proposed Q-SFOA overcomes all three limitations of SFOA without altering its evaluation budget.
 
 \subsection{The Proposed Q-SFOA}\label{subsec:qsfoa}
+Figure~\ref{fig:qsfoa_arch} provides a schematic overview of the five-qubit ring-entangled parameterized quantum circuit and the complete Q-SFOA optimization workflow.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig0_qsfoa_architecture.pdf}
+\caption{Architecture of Q-SFOA: (a) five-qubit ring-entangled parameterized quantum circuit $\mathcal{Q}(\boldsymbol{\theta}, \boldsymbol{\phi})$, and (b) overall search workflow preserving SFOA's evaluation budget.}
+\label{fig:qsfoa_arch}
+\end{figure}
 
 \subsubsection{Five-Qubit Ring-Entangled Circuit}\label{subsubsec:pqc}
 At the core of Q-SFOA is a shared 5-qubit parameterized quantum circuit operator $\mathcal{Q}: \mathbb{R}^5 \times \mathbb{R}^5 \to [-1, 1]^5$ acting on an MSB-first register $|q_0 q_1 q_2 q_3 q_4\rangle \in \mathbb{C}^{32}$ initialized to $|0\rangle^{\otimes 5}$~\cite{benedetti2019parameterized}. Given data-encoding angles $\boldsymbol{\theta} = (\theta_0,\dots,\theta_4)^\top$ and phase-modulation angles $\boldsymbol{\phi} = (\phi_0,\dots,\phi_4)^\top$, the prepared quantum state is:
