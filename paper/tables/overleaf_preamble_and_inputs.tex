@@ -7,6 +7,8 @@
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 
 % ============================================================================
 % Recommended Figure Includes (upload paper/contents -> figures/ & tables/ to Overleaf)
@@ -56,13 +58,14 @@
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig7_scalability_table8.pdf}
-\caption{High-dimensional scalability ($D \in \{30, 100, 500, 1000, 5000\}$): (a) relative accuracy improvement of QSFOA\_V5c over classical SFOA, and (b) mean per-run execution time and relative quantum overhead.}
+\caption{High-dimensional scalability ($D \in \{30, 100, 500, 1000, 5000\}$): (a) relative accuracy improvement of Q-SFOA over classical SFOA, and (b) mean per-run execution time and relative quantum overhead.}
 \label{fig:scalability}
 \end{figure*}
 
 % ============================================================================
 % Recommended Table Includes
 % ============================================================================
+\input{tables/table_6_qsfoa_stats.tex}
 \input{tables/table_ablation.tex}
 \input{tables/table_10algos_summary.tex}
 \input{tables/table_10algos_classical_d30.tex}

@@ -94,6 +94,6 @@ def test_tracked_publication_deliverables_exist():
         assert p.stat().st_size > 10_000, f"Figure too small: {p}"
 
     tex_files = list(PAPER_TABLES_DIR.glob("*.tex"))
-    assert len(tex_files) == 9
+    assert len(tex_files) == 10
     for t in tex_files:
         assert t.stat().st_size > 500, f"LaTeX file too small: {t}"

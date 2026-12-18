@@ -1,0 +1,203 @@
+\section{Algorithm Design}\label{sec:algorithm_design}
+
+\subsection{Algorithms Background}\label{subsec:background}
+
+\subsubsection{Classical Starfish Optimization Algorithm (SFOA)}\label{subsubsec:classical_sfoa}
+The Starfish Optimization Algorithm (SFOA)~\cite{zhong2025starfish} is a population-based metaheuristic inspired by the foraging, preying, and regeneration behaviors of starfish. Given a swarm of $N$ candidate solutions $\{\mathbf{X}_i\}_{i=1}^{N} \subset [\mathbf{l}, \mathbf{u}] \subset \mathbb{R}^D$, the search at iteration $t \in \{1, \dots, T_{\max}\}$ is governed by an iteration angle and decaying energy factor:
+\begin{equation}\label{eq:sfoa_schedule}
+    \vartheta_t = \frac{\pi}{2}\frac{t}{T_{\max}}, \qquad
+    E_t = \frac{T_{\max} - t}{T_{\max}}\cos(\vartheta_t).
+\end{equation}
+A constant threshold $G_P = 0.5$ partitions each iteration into exploration ($r_{\text{phase}} < G_P$, where $r_{\text{phase}} \sim \mathcal{U}(0,1)$) and exploitation ($r_{\text{phase}} \ge G_P$).
+
+During exploration, SFOA bifurcates according to dimensionality $D$. For $D > 5$, each agent $i$ selects a random 5-element coordinate subset $\{d_0,\dots,d_4\} \subset \{1,\dots,D\}$ without replacement and updates each selected coordinate $d = d_k$ toward the global best $\mathbf{X}_{\text{best}}$ using a random step angle $p_m = (2u - 1)\pi$, $u \sim \mathcal{U}(0,1)$, and an equiprobable cosine/sine branch ($r_b \sim \mathcal{U}(0,1)$):
+\begin{equation}\label{eq:sfoa_exp_hi}
+    \tilde{X}_{i,d} =
+    \begin{cases}
+        X_{i,d} + p_m\,(X_{\text{best},d} - X_{i,d})\cos(\vartheta_t), & r_b < 0.5, \\
+        X_{i,d} - p_m\,(X_{\text{best},d} - X_{i,d})\sin(\vartheta_t), & r_b \ge 0.5.
+    \end{cases}
+\end{equation}
+For $D \le 5$, a single coordinate $d = \lceil D u \rceil$ is updated via two distinct swarm members $m_1, m_2 \in \{1,\dots,N\}$ and scalars $r_1', r_2' \sim \mathcal{U}(-1,1)$:
+\begin{equation}\label{eq:sfoa_exp_lo}
+    \tilde{X}_{i,d} = E_t X_{i,d} + r_1'(X_{m_1,d} - X_{i,d}) + r_2'(X_{m_2,d} - X_{i,d}).
+\end{equation}
+In both exploration regimes, an out-of-bounds coordinate ($\tilde{X}_{i,d} \notin [l_d, u_d]$) reverts to $X_{i,d}$, followed by box clipping $\tilde{\mathbf{X}}_i \leftarrow \mathrm{clip}(\tilde{\mathbf{X}}_i, \mathbf{l}, \mathbf{u})$.
+
+During exploitation, SFOA draws five distinct arm agents $\{a_0,\dots,a_4\} \subset \{1,\dots,N\}$, defines arm difference vectors $\mathbf{d}_k = \mathbf{X}_{\text{best}} - \mathbf{X}_{a_k}$ ($k=0,\dots,4$), and updates agents $i = 1, \dots, N-1$ via two randomly selected arms $(k_0, k_1)$ and scalars $r_1, r_2 \sim \mathcal{U}(0,1)$:
+\begin{equation}\label{eq:sfoa_prey}
+    \tilde{\mathbf{X}}_i = \mathbf{X}_i + r_1 \mathbf{d}_{k_0} + r_2 \mathbf{d}_{k_1},
+\end{equation}
+while the final agent ($i = N$) executes exponential regeneration:
+\begin{equation}\label{eq:sfoa_regen}
+    \tilde{\mathbf{X}}_N = \exp\!\left(-\frac{t N}{T_{\max}}\right)\mathbf{X}_N.
+\end{equation}
+Each candidate $\tilde{\mathbf{X}}_i$ is clipped to $[\mathbf{l}, \mathbf{u}]$ and evaluated once; SFOA retains $\tilde{\mathbf{X}}_i$ via greedy per-agent selection ($f(\tilde{\mathbf{X}}_i) < f(\mathbf{X}_i)$) and updates $(\mathbf{X}_{\text{best}}, f_{\text{best}})$ accordingly.
+
+Although SFOA performs strongly on zero-optimum separable functions, three structural limitations emerge on complex and high-dimensional landscapes ($D > 5$):
+\begin{enumerate}
+    \item \emph{Sparse, uncoupled exploration:} Eq.~\eqref{eq:sfoa_exp_hi} modifies only 5 of $D$ dimensions per step (covering just $5/D$ variables) and pulls every coordinate solely toward $\mathbf{X}_{\text{best}}$ without inter-agent peer coupling, accelerating premature diversity loss on multimodal functions.
+    \item \emph{Underutilized arm ensemble and non-zero-optimum stalling:} Although five arm vectors $\{\mathbf{d}_k\}_{k=0}^4$ are constructed, Eq.~\eqref{eq:sfoa_prey} discards three of them per agent update, and Eq.~\eqref{eq:sfoa_regen} shrinks toward the origin ($\mathbf{0}$), which provides no directional guidance on shifted or non-zero-optimum basins.
+    \item \emph{Rigid phase balance:} Keeping $G_P = 0.5$ fixed across both low- and high-dimensional problems prevents broad early exploration and late fine-tuning on rugged low-dimensional landscapes ($D \le 5$).
+\end{enumerate}
+
+\subsubsection{Quantum-Inspired Foundations}\label{subsubsec:quantum_foundations}
+Quantum-inspired metaheuristics adapt principles of quantum superposition, entanglement, and barrier tunneling to classical evolutionary search~\cite{han2002quantum,sun2004particle}. In variational and parameterized quantum circuits (PQCs)~\cite{benedetti2019parameterized}, classical problem features are encoded into rotation angles of a low-qubit unitary circuit, and single-qubit Pauli-$Z$ expectation values $\langle Z_k \rangle \in [-1, 1]$ serve as bounded, coupled nonlinear modulators. Unlike unstructured random perturbations, circular CNOT entanglement correlates all five channels simultaneously, while preserving deterministic reproducibility on classical hardware via exact $2^5 = 32$-amplitude statevector simulation.
+
+Complementarily, Quantum-behaved Particle Swarm Optimization (QPSO)~\cite{sun2004particle} replaces classical velocity vectors with a $\delta$-potential-well wave function centered at a local attractor $\mathbf{P}_i$, yielding heavy-tailed exponential-logarithmic tunneling steps scaled by $|\mathbf{M}_{\text{best}} - \mathbf{X}_i|$ and a contraction--expansion coefficient $\beta(t)$. By combining a 5-qubit PQC in both search phases with a personal-anchored subspace form of $\delta$-potential-well tunneling, the proposed Q-SFOA overcomes all three limitations of SFOA without altering its evaluation budget.
+
+\subsection{The Proposed Q-SFOA}\label{subsec:qsfoa}
+
+\subsubsection{Five-Qubit Ring-Entangled Circuit}\label{subsubsec:pqc}
+At the core of Q-SFOA is a shared 5-qubit parameterized quantum circuit operator $\mathcal{Q}: \mathbb{R}^5 \times \mathbb{R}^5 \to [-1, 1]^5$ acting on an MSB-first register $|q_0 q_1 q_2 q_3 q_4\rangle \in \mathbb{C}^{32}$ initialized to $|0\rangle^{\otimes 5}$~\cite{benedetti2019parameterized}. Given data-encoding angles $\boldsymbol{\theta} = (\theta_0,\dots,\theta_4)^\top$ and phase-modulation angles $\boldsymbol{\phi} = (\phi_0,\dots,\phi_4)^\top$, the prepared quantum state is:
+\begin{equation}\label{eq:pqc_state}
+    |\psi(\boldsymbol{\theta}, \boldsymbol{\phi})\rangle
+    = \left(\bigotimes_{k=0}^{4} R_x(\phi_k)\right) U_{\text{ring}} \left(\bigotimes_{k=0}^{4} R_y(\theta_k)\right) H^{\otimes 5} |0\rangle^{\otimes 5},
+\end{equation}
+where $H$ is the Hadamard gate, $R_y(\theta_k) = \exp(-i\theta_k Y / 2)$, $R_x(\phi_k) = \exp(-i\phi_k X / 2)$, and the ring entangler $U_{\text{ring}}$ applies five CNOT gates in circular order:
+\begin{equation}\label{eq:ring_cnot}
+    U_{\text{ring}} = \mathrm{CNOT}_{4\to 0}\,\mathrm{CNOT}_{3\to 4}\,\mathrm{CNOT}_{2\to 3}\,\mathrm{CNOT}_{1\to 2}\,\mathrm{CNOT}_{0\to 1}.
+\end{equation}
+For each qubit $k \in \{0,\dots,4\}$, measuring the Pauli-$Z$ observable returns the expectation value $z_k = \langle \psi(\boldsymbol{\theta}, \boldsymbol{\phi}) | Z_k | \psi(\boldsymbol{\theta}, \boldsymbol{\phi}) \rangle$.
+
+Let $|\psi_{\text{ent}}(\boldsymbol{\theta})\rangle = U_{\text{ring}} \bigotimes_{k=0}^{4} R_y(\theta_k) H |0\rangle$. Since
+\begin{equation}\label{eq:ry_hadamard}
+    R_y(\theta_k) H |0\rangle = \cos\!\left(\frac{\theta_k}{2} + \frac{\pi}{4}\right)|0\rangle + \sin\!\left(\frac{\theta_k}{2} + \frac{\pi}{4}\right)|1\rangle
+\end{equation}
+has purely real amplitudes and $U_{\text{ring}}$ acts strictly as a computational-basis permutation, $|\psi_{\text{ent}}(\boldsymbol{\theta})\rangle$ is purely real, which implies $\langle \psi_{\text{ent}}(\boldsymbol{\theta}) | Y_k | \psi_{\text{ent}}(\boldsymbol{\theta}) \rangle = 0$. Using the Heisenberg identity $R_x^\dagger(\phi_k) Z_k R_x(\phi_k) = \cos(\phi_k) Z_k + \sin(\phi_k) Y_k$, the exact readout reduces analytically to:
+\begin{equation}\label{eq:z_readout}
+    z_k = \cos(\phi_k)\,\langle \psi_{\text{ent}}(\boldsymbol{\theta}) | Z_k | \psi_{\text{ent}}(\boldsymbol{\theta}) \rangle
+    = \cos(\phi_k) \sum_{b \in \{0,1\}^5} \bigl(1 - 2 b_k\bigr)\,|\langle b | \psi_{\text{ent}}(\boldsymbol{\theta}) \rangle|^2 \in [-1, 1].
+\end{equation}
+
+\paragraph{Self-Annealing Property.}
+As peer or arm dispersion collapses ($\boldsymbol{\theta} \to \mathbf{0}$), Eq.~\eqref{eq:ry_hadamard} gives $\bigotimes_{k=0}^4 R_y(0) H |0\rangle = |+\rangle^{\otimes 5} = \frac{1}{\sqrt{32}}\sum_{b \in \{0,1\}^5} |b\rangle$. Because $U_{\text{ring}}$ is a bijection on $\{0,1\}^5$, $U_{\text{ring}}|+\rangle^{\otimes 5} = |+\rangle^{\otimes 5}$ retains uniform basis probabilities $|\langle b|\psi_{\text{ent}}(\mathbf{0})\rangle|^2 = 1/32$ for all $b \in \{0,1\}^5$. Substituting into Eq.~\eqref{eq:z_readout} yields $\langle Z_k \rangle = 0$ for every $\boldsymbol{\phi} \in \mathbb{R}^5$, ensuring that quantum perturbations vanish smoothly upon swarm convergence.
+
+\subsubsection{Dimension-Aware Exploration Probability}\label{subsubsec:dim_gp}
+To retain stable phase transitions in high dimensions while strengthening early search and late exploitation on low-dimensional multimodal landscapes, Q-SFOA replaces SFOA's fixed $G_P = 0.5$ with a dimension-aware exploration threshold ($G_{P,\max} = 0.70$, $G_{P,\min} = 0.30$):
+\begin{equation}\label{eq:gp_schedule}
+    G_P(t) =
+    \begin{cases}
+        0.5, & D > 5, \\[4pt]
+        G_{P,\min} + \dfrac{1}{2}\bigl(G_{P,\max} - G_{P,\min}\bigr)\!\left[1 + \cos\!\left(\dfrac{\pi(t - 1)}{\max(T_{\max} - 1, 1)}\right)\right], & D \le 5.
+    \end{cases}
+\end{equation}
+At each iteration $t \in \{1, \dots, T_{\max}\}$, Q-SFOA enters exploration if $r_{\text{phase}} < G_P(t)$ ($r_{\text{phase}} \sim \mathcal{U}(0,1)$), and exploitation otherwise.
+
+\subsubsection{Quantum-Modulated Exploration}\label{subsubsec:q_exploration}
+When exploration triggers in the $D > 5$ regime, each starfish $i \in \{1,\dots,N\}$ samples five distinct dimensions $\{d_0,\dots,d_4\} \subset \{1,\dots,D\}$ and two distinct peer indices $r_{i,1}, r_{i,2} \in \{1,\dots,N\} \setminus \{i\}$ ($r_{i,1} \neq r_{i,2}$). For each channel $k \in \{0,\dots,4\}$ with $d = d_k$, let $\Delta^{\text{peer}}_{i,k} = X_{r_{i,1},d} - X_{r_{i,2},d}$, $\Delta^{\text{best}}_{i,k} = X_{\text{best},d} - X_{i,d}$, and $s_d = \max(u_d - l_d, 10^{-12})$. The PQC angles encode normalized peer dispersion and global-best proximity:
+\begin{equation}\label{eq:exp_angles}
+    \theta_{i,k} = \pi\frac{\Delta^{\text{peer}}_{i,k}}{s_d}, \qquad
+    \phi_{i,k} = \pi\frac{\Delta^{\text{best}}_{i,k}}{s_d},
+\end{equation}
+and the circuit outputs $\mathbf{z}_i = \mathcal{Q}(\boldsymbol{\theta}_i, \boldsymbol{\phi}_i) \in [-1, 1]^5$. Q-SFOA converts $\mathbf{z}_i$ into an adaptive step multiplier $q_{i,k}$ and a decaying peer-difference jump $\delta^{\text{peer}}_{i,k}$:
+\begin{equation}\label{eq:q_modulators}
+    q_{i,k} = 1 + 0.5\,z_{i,k}, \qquad
+    \delta^{\text{peer}}_{i,k} = 0.5\,E_t\,z_{i,k}\,\Delta^{\text{peer}}_{i,k},
+\end{equation}
+updating coordinate $d = d_k$ with $p_{m,i,k} = (2u_{i,k} - 1)\pi$, $b_{i,k} \sim \mathcal{U}(0,1)$, and symmetric branch probability $0.5$:
+\begin{equation}\label{eq:q_exp_update}
+    \tilde{X}_{i,d} =
+    \begin{cases}
+        X_{i,d} + q_{i,k}\,p_{m,i,k}\,\Delta^{\text{best}}_{i,k}\cos(\vartheta_t) + \delta^{\text{peer}}_{i,k}, & b_{i,k} < 0.5, \\
+        X_{i,d} - q_{i,k}\,p_{m,i,k}\,\Delta^{\text{best}}_{i,k}\sin(\vartheta_t) + \delta^{\text{peer}}_{i,k}, & b_{i,k} \ge 0.5.
+    \end{cases}
+\end{equation}
+Any updated coordinate exceeding $[l_d, u_d]$ reverts to $X_{i,d}$, followed by vector clipping $\tilde{\mathbf{X}}_i \leftarrow \mathrm{clip}(\tilde{\mathbf{X}}_i, \mathbf{l}, \mathbf{u})$. For $D \le 5$, exploration retains Eq.~\eqref{eq:sfoa_exp_lo} verbatim with coordinate reversion and box clipping.
+
+\subsubsection{Entangled Attractor and Personal-Anchored Subspace Tunneling}\label{subsubsec:q_exploitation}
+Because exploration modifies at most five variables per step, relying on quantum modulation solely in exploration leaves $1 - 5/D$ of variables unaffected in high dimensions. Q-SFOA therefore extends the 5-qubit circuit to the full-dimensional exploitation phase once per exploitation iteration. First, five distinct arm agents $\{a_0,\dots,a_4\}$ are drawn to form $\mathbf{d}_k = \mathbf{X}_{\text{best}} - \mathbf{X}_{a_k}$ ($k=0,\dots,4$). With $L_{\text{diag}} = \max(\|\mathbf{u} - \mathbf{l}\|_2, 10^{-12})$ and $f_{\text{span}} = \max(\max_k f(\mathbf{X}_{a_k}) - f_{\text{best}}, 10^{-12})$, the five arms are encoded into the PQC by Euclidean distance and relative fitness gap:
+\begin{equation}\label{eq:arm_angles}
+    \theta_k^{\text{arm}} = \pi\frac{\|\mathbf{d}_k\|_2}{L_{\text{diag}}}, \qquad
+    \phi_k^{\text{arm}} = \pi\frac{f(\mathbf{X}_{a_k}) - f_{\text{best}}}{f_{\text{span}}}.
+\end{equation}
+Evaluating $\mathbf{z}^{\text{arm}} = \mathcal{Q}(\boldsymbol{\theta}^{\text{arm}}, \boldsymbol{\phi}^{\text{arm}})$ produces normalized positive entanglement weights ($\varepsilon = 10^{-6}$):
+\begin{equation}\label{eq:arm_weights}
+    w_k = \frac{1 + z_k^{\text{arm}} + 10^{-6}}{\sum_{j=0}^{4}\bigl(1 + z_j^{\text{arm}} + 10^{-6}\bigr)}, \qquad k \in \{0,\dots,4\},
+\end{equation}
+from which Q-SFOA constructs the 5-arm entangled reference position $\mathbf{X}_{\text{quantum}}$, blended global guide $\mathbf{g}$, and swarm mean-best position $\mathbf{M}_{\text{best}}$:
+\begin{equation}\label{eq:entangled_guide}
+    \mathbf{X}_{\text{quantum}} = \sum_{k=0}^{4} w_k \mathbf{X}_{a_k}, \qquad
+    \mathbf{g} = 0.5\,\mathbf{X}_{\text{best}} + 0.5\,\mathbf{X}_{\text{quantum}}, \qquad
+    \mathbf{M}_{\text{best}} = \frac{1}{N}\sum_{i=1}^{N}\mathbf{X}_i.
+\end{equation}
+Because greedy selection retains every agent's best visited solution in $\mathbf{X}_i$, $\mathbf{M}_{\text{best}}$ equals the swarm's mean personal-best position without maintaining a separate archive.
+
+During exploitation, agent $i = N$ executes classical regeneration via Eq.~\eqref{eq:sfoa_regen}. Each remaining agent $i \in \{1,\dots,N-1\}$ draws $r_{\text{mode}} \sim \mathcal{U}(0,1)$:
+\begin{itemize}
+    \item \textbf{Two-Arm Preying ($r_{\text{mode}} < 0.70$):} To preserve full directional diversity among the sampled arms, the agent performs SFOA's original two-arm vector update using Eq.~\eqref{eq:sfoa_prey}.
+    \item \textbf{Personal-Anchored Subspace Quantum Tunneling ($r_{\text{mode}} \ge 0.70$):} The agent first constructs a personal-anchored local attractor using a $D$-dimensional random vector $\boldsymbol{\varphi}_i \sim \mathcal{U}(0,1)^D$:
+    \begin{equation}\label{eq:local_attractor}
+        \mathbf{P}_i = \boldsymbol{\varphi}_i \odot \mathbf{X}_i + (\mathbf{1} - \boldsymbol{\varphi}_i) \odot \mathbf{g},
+    \end{equation}
+    followed by a $\delta$-potential-well tunneling proposal~\cite{sun2004particle} with linearly decaying contraction--expansion coefficient $\beta(t) = 0.70 - 0.40\,(t/T_{\max})$, $\mathbf{u}_i$ clamped to $[10^{-6}, 1]^D$, and independent sign vector $\mathbf{s}_i \in \{-1, +1\}^D$ ($\mathbb{P}(s_{i,d} = +1) = 0.5$):
+    \begin{equation}\label{eq:tunnel_pos}
+        \mathbf{X}_i^{\text{tunnel}} = \mathbf{P}_i + \mathbf{s}_i \odot \beta(t)\,|\mathbf{M}_{\text{best}} - \mathbf{X}_i| \odot \ln\!\left(\frac{1}{\mathbf{u}_i}\right).
+    \end{equation}
+    Crucially, to avoid disrupting already-converged coordinates across high-dimensional vectors, Q-SFOA applies tunneling on a randomized active subspace mask $\mathbf{m}_i \in \{0,1\}^D$:
+    \begin{equation}\label{eq:subspace_mask}
+        \tilde{\mathbf{X}}_i = \mathbf{m}_i \odot \mathbf{X}_i^{\text{tunnel}} + (\mathbf{1} - \mathbf{m}_i) \odot \mathbf{X}_i,
+    \end{equation}
+    where $\mathbf{m}_i = \mathbf{1}_D$ for $D \le 5$, while for $D > 5$ each coordinate is activated independently with probability $p_{\text{mask}} = \min(1, 5/D)$ (if all entries are $0$, one uniformly selected coordinate is set to $1$).
+\end{itemize}
+All exploitation candidates are clipped via $\tilde{\mathbf{X}}_i \leftarrow \mathrm{clip}(\tilde{\mathbf{X}}_i, \mathbf{l}, \mathbf{u})$, evaluated once, and accepted via greedy per-agent replacement ($f(\tilde{\mathbf{X}}_i) < f(\mathbf{X}_i)$). The complete procedure is summarized in Algorithm~\ref{alg:qsfoa}.
+
+\begin{algorithm}[!t]
+\caption{The Proposed Q-SFOA}\label{alg:qsfoa}
+\begin{algorithmic}[1]
+\State Input: Population size $N$, maximum iterations $T_{\max}$, dimension $D$, bounds $[\mathbf{l}, \mathbf{u}]$, objective $f(\cdot)$.
+\State Initialize $\mathbf{X}_i \sim \mathcal{U}(\mathbf{l}, \mathbf{u})$ and evaluate $f(\mathbf{X}_i)$ for $i=1,\dots,N$; set $(\mathbf{X}_{\text{best}}, f_{\text{best}})$ and $t \leftarrow 1$.
+\While{$t \le T_{\max}$}
+    \State Compute $\vartheta_t, E_t$ via Eq.~(\ref{eq:sfoa_schedule}) and $G_P(t)$ via Eq.~(\ref{eq:gp_schedule}); draw $r_{\text{phase}} \sim \mathcal{U}(0,1)$.
+    \If{$r_{\text{phase}} < G_P(t)$}
+        \If{$D > 5$}
+            \For{$i = 1$ to $N$}
+                \State Sample 5 distinct dimensions $\{d_0,\dots,d_4\}$ and peers $r_{i,1} \neq r_{i,2} \neq i$.
+                \State Compute $\boldsymbol{\theta}_i, \boldsymbol{\phi}_i$ via Eq.~(\ref{eq:exp_angles}) and $\mathbf{z}_i = \mathcal{Q}(\boldsymbol{\theta}_i, \boldsymbol{\phi}_i)$ via Eqs.~(\ref{eq:pqc_state})--(\ref{eq:z_readout}).
+                \State Update coordinates $d_0,\dots,d_4$ via Eqs.~(\ref{eq:q_modulators})--(\ref{eq:q_exp_update}); revert OOB entries and clip $\tilde{\mathbf{X}}_i$ to $[\mathbf{l}, \mathbf{u}]$.
+            \EndFor
+        \Else
+            \For{$i = 1$ to $N$}
+                \State Update one random coordinate via Eq.~(\ref{eq:sfoa_exp_lo}); revert if OOB and clip $\tilde{\mathbf{X}}_i$ to $[\mathbf{l}, \mathbf{u}]$.
+            \EndFor
+        \EndIf
+    \Else
+        \State Sample 5 distinct arm indices $\{a_0,\dots,a_4\}$; form $\mathbf{d}_k = \mathbf{X}_{\text{best}} - \mathbf{X}_{a_k}$ ($k=0,\dots,4$).
+        \State Encode $(\boldsymbol{\theta}^{\text{arm}}, \boldsymbol{\phi}^{\text{arm}})$ via Eq.~(\ref{eq:arm_angles}); evaluate $\mathbf{z}^{\text{arm}} = \mathcal{Q}(\boldsymbol{\theta}^{\text{arm}}, \boldsymbol{\phi}^{\text{arm}})$ via Eq.~(\ref{eq:z_readout}).
+        \State Compute weights $\mathbf{w}$ via Eq.~(\ref{eq:arm_weights}) and $\mathbf{X}_{\text{quantum}}, \mathbf{g}, \mathbf{M}_{\text{best}}$ via Eq.~(\ref{eq:entangled_guide}); set $\beta(t) = 0.70 - 0.40\,(t/T_{\max})$.
+        \For{$i = 1$ to $N$}
+            \If{$i = N$}
+                \State Update $\tilde{\mathbf{X}}_N$ via regeneration Eq.~(\ref{eq:sfoa_regen}).
+            \Else
+                \State Draw $r_{\text{mode}} \sim \mathcal{U}(0,1)$.
+                \If{$r_{\text{mode}} < 0.70$}
+                    \State Sample 2 distinct arms $(k_0, k_1)$ and update $\tilde{\mathbf{X}}_i$ via Eq.~(\ref{eq:sfoa_prey}).
+                \Else
+                    \State Generate subspace mask $\mathbf{m}_i$, attractor $\mathbf{P}_i$, and $\tilde{\mathbf{X}}_i$ via Eqs.~(\ref{eq:local_attractor})--(\ref{eq:subspace_mask}).
+                \EndIf
+            \EndIf
+            \State Clip $\tilde{\mathbf{X}}_i \leftarrow \mathrm{clip}(\tilde{\mathbf{X}}_i, \mathbf{l}, \mathbf{u})$.
+        \EndFor
+    \EndIf
+    \For{$i = 1$ to $N$}
+        \State Evaluate $f(\tilde{\mathbf{X}}_i)$; if $f(\tilde{\mathbf{X}}_i) < f(\mathbf{X}_i)$, set $\mathbf{X}_i \leftarrow \tilde{\mathbf{X}}_i$, $f(\mathbf{X}_i) \leftarrow f(\tilde{\mathbf{X}}_i)$, and update $(\mathbf{X}_{\text{best}}, f_{\text{best}})$.
+    \EndFor
+    \State $t \leftarrow t + 1$.
+\EndWhile
+\State Return $\mathbf{X}_{\text{best}}$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Computational Complexity Analysis}\label{subsubsec:complexity}
+Let $C_f$ denote the cost of a single objective evaluation. Initialization performs $N$ random draws and $N$ function evaluations, incurring $O(ND + N C_f)$ time. In each iteration $t \in \{1,\dots,T_{\max}\}$:
+\begin{itemize}
+    \item \emph{Exploration ($D > 5$):} Evaluating $\mathcal{Q}(\boldsymbol{\theta}_i, \boldsymbol{\phi}_i)$ requires computing $2^5 = 32$ real statevector amplitudes per agent, costing $O(N \cdot 2^5) = O(N)$ arithmetic operations (independent of $D$), while permutation sampling and candidate updates take $O(N D)$ worst-case buffer time.
+    \item \emph{Exploitation:} The 5-qubit arm circuit $\mathcal{Q}(\boldsymbol{\theta}^{\text{arm}}, \boldsymbol{\phi}^{\text{arm}})$ is executed once per iteration ($O(2^5) = O(1)$), and computing $\mathbf{M}_{\text{best}}$, $\mathbf{X}_{\text{quantum}}$, two-arm preying, and subspace tunneling requires $O(N D)$ vector operations.
+    \item \emph{Function Evaluations:} Every iteration evaluates exactly $N$ candidate solutions, giving $N(T_{\max} + 1)$ total function evaluations per run, identical to classical SFOA~\cite{zhong2025starfish}.
+\end{itemize}
+Consequently, the overall time complexity of Q-SFOA is
+\begin{equation}\label{eq:complexity}
+    \mathcal{O}\!\Bigl(N(T_{\max} + 1)\,C_f + T_{\max}\bigl(ND + N \cdot 2^5\bigr)\Bigr)
+    = \mathcal{O}\!\bigl(N T_{\max}(D + C_f)\bigr),
+\end{equation}
+matching classical SFOA asymptotically because the 5-qubit statevector dimension ($2^5 = 32$) is a small constant independent of $N$ and $D$. In terms of memory, Q-SFOA stores only the population matrix $\mathbf{X}$, candidate buffer $\tilde{\mathbf{X}}$, fitness vector, arm buffer, and 32-element circuit tables ($O(2^5)$), avoiding a separate personal-best archive and yielding an overall space complexity of $\mathcal{O}(ND)$.
